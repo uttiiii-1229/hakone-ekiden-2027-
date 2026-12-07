@@ -1,6 +1,6 @@
 // Auto-generated historical Hakone qualifier database
 window.hakoneQualifierDB = {
-  "generatedAt": "2026-11-30T00:42:53.521Z",
+  "generatedAt": "2026-12-07T00:35:45.794Z",
   "years": {
     "2022": {
       "year": 2022,
