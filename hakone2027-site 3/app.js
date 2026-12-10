@@ -1133,7 +1133,7 @@ function forecastTeamVisual20261012(name){
  return colors[name]||[name.slice(0,1),'#49657f','#fff'];
 }
 function forecastScoreCards20261012(rows,axes){return `<div class="forecast-rank-grid">${rows.map((r,i)=>{
- const [icon,color,ink]=forecastTeamVisual20261012(r.team),score=r.parts.reduce((a,b)=>a+b,0);
+ const [icon,color,ink]=forecastTeamVisual20261012(r.team),score=r.score ?? r.parts.reduce((a,b)=>a+b,0);
  return `<article class="forecast-rank-card" style="--forecast-team-color:${color};--forecast-team-ink:${ink}">
  <div class="forecast-rank-head"><span class="forecast-place">${i+1}<small>位</small></span>
  <div class="forecast-team-identity"><span class="forecast-team-icon" aria-hidden="true">${icon}</span><h3>${r.team}</h3></div>
