@@ -1,0 +1,80 @@
+/* v3 — original broadcast/editorial identity, deliberately not a copy of the official site. */
+html[data-ea-theme="dark"]{--ea-bg:#07080a;--ea-panel:#101114;--ea-panel2:#191b20;--ea-text:#f6f5f2;--ea-muted:#b6b9c2;--ea-line:#30333a;--ea-accent:#c93250;--ea-positive:#50d2a8;--ea-negative:#ff989d}
+html[data-ea-theme="dark"] body{background:#07080a}
+html[data-ea-theme="dark"] .site-header{background:#0a0b0df5;border-color:#292b2f}
+html[data-ea-theme="dark"] .site-footer{background:#0a0b0d;border-top:1px solid #292b2f}
+html[data-ea-theme="dark"] .race-dropdown-menu,html[data-ea-theme="dark"] .nav.open{background:#15171b}
+:root{--eh-display:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP","HGS明朝E",serif;--eh-numeral:"DIN Alternate","Arial Narrow","Helvetica Neue","Roboto Condensed",sans-serif}
+.eh-home{font-family:"Hiragino Sans","Yu Gothic",Meiryo,system-ui,sans-serif}
+.eh-home h1,.eh-home .eh-section-title h2,.eh-home .eh-spot-content h3,.eh-home .ev3-athlete-name,.eh-home .ev3-course-title{font-family:var(--eh-display);font-weight:800;letter-spacing:.015em}
+.eh-hero h1{font-size:clamp(49px,8.7vw,113px);line-height:1.05;text-shadow:0 4px 32px #0009}
+.eh-hero h1 span{font-family:var(--eh-numeral);letter-spacing:-.045em;font-size:.87em;line-height:.9}
+.eh-home .eh-score,.eh-home .eh-time strong,.eh-home .eh-spot-rank b,.eh-home .eh-pos,.eh-home .eh-points,.eh-home .eh-coursefacts dt,.eh-home .ev3-mark strong,.eh-home .ev3-course-distance,.eh-home .ev3-replay-gap{font-family:var(--eh-numeral);font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+.eh-hero{border-radius:5px;min-height:540px;border-color:#292c33;background:#0c0d11}
+.eh-hero:before{background:linear-gradient(90deg,#050609f7 0%,#080a0ed9 30%,#0a0d1240 72%,#05060969),linear-gradient(0deg,#08090de6 0%,transparent 70%)}
+.eh-hero .eh-hero-photo{filter:brightness(.75) saturate(.75) contrast(1.12)}
+.eh-hero video.ev3-motion{position:absolute;z-index:-4;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;filter:brightness(.85) saturate(.8);background:#08090b}
+.eh-hero.ev3-playing .eh-hero-photo{opacity:0;transition:opacity .35s}
+.eh-event{letter-spacing:.09em}
+.eh-count-card{border-radius:5px;background:#0b0d12d9;border-color:#ffffff33;border-top:3px solid #d23b53;box-shadow:0 20px 40px #0006}
+.eh-time{background:#151820;border-color:#ffffff1c;border-radius:3px}
+.eh-section-title{border-bottom:1px solid var(--ea-line);padding-bottom:12px;position:relative}
+.eh-section-title:after{content:"";position:absolute;bottom:-1px;left:0;height:2px;width:54px;background:var(--ea-accent)}
+.eh-section-title h2{font-size:clamp(24px,3vw,34px)}
+.eh-table-card,.eh-history-card,.eh-links-card,.eh-spot,.eh-loop{border-radius:5px}
+.eh-spot-content h3{font-size:clamp(27px,4vw,46px)}
+.eh-home .eh-primary,.eh-home .eh-ghost,.eh-link,.eh-rankbtn,.eh-icon-btn,.eh-rail button{border-radius:4px}
+.ev3-motion-caption{font-size:11px;color:#c0c6cf;line-height:1.5;margin:11px 0 0}
+.ev3-section{min-width:0}
+.ev3-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gap:16px}
+.ev3-panel{min-width:0;background:var(--ea-panel);color:var(--ea-text);border:1px solid var(--ea-line);border-radius:5px;padding:clamp(16px,2.3vw,25px)}
+.ev3-panel h3{color:var(--ea-text);margin:0}
+.ev3-canvas{display:block;width:100%;height:320px;max-width:100%;background:var(--ea-bg);border-radius:4px;border:1px solid var(--ea-line)}
+.ev3-course-tabs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-top:12px}
+.ev3-course-tabs button{min-height:39px;padding:6px 2px;border:1px solid var(--ea-line);background:var(--ea-panel2);color:var(--ea-text);cursor:pointer;border-radius:4px;font-weight:800;font-size:14px}
+.ev3-course-tabs button[aria-pressed="true"]{border-color:var(--ea-accent);background:var(--ea-accent);color:#fff}
+.ev3-info{display:flex;flex-direction:column;justify-content:space-between;min-height:280px}
+.ev3-course-eyebrow{font-size:13px;letter-spacing:.07em;color:var(--ea-muted);font-weight:700}
+.ev3-course-title{font-size:clamp(25px,3.4vw,39px);margin:12px 0 8px!important;line-height:1.35}
+.ev3-course-distance{font-size:clamp(47px,5.6vw,75px);line-height:1.15;color:var(--ea-text);margin:14px 0}
+.ev3-course-distance small{font-size:19px;letter-spacing:0;font-family:inherit}
+.ev3-course-desc{font-size:15px;line-height:1.8;color:var(--ea-muted)}
+.ev3-course-info-row{border-top:1px solid var(--ea-line);padding-top:13px;margin-top:15px}
+.ev3-course-info-row strong{color:var(--ea-text);font-size:15px;display:block}
+.ev3-source{color:var(--ea-muted);font-size:13px;line-height:1.6}
+.ev3-source a{color:var(--ea-text);text-decoration:underline}
+.ev3-athlete{isolation:isolate;position:relative;overflow:hidden;border-top:4px solid var(--ev3-team,#a52b49)}
+.ev3-athlete:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(118deg,var(--ev3-team,#a52b49),transparent 70%);opacity:.16}
+.ev3-athlete-controls{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.ev3-athlete-controls .ev3-picker{background:var(--ea-panel2);color:var(--ea-text);border:1px solid var(--ea-line);border-radius:4px;padding:9px 12px;min-height:42px;font-size:14px}
+.ev3-athlete-team{font-size:14px;color:var(--ea-muted);font-weight:750;letter-spacing:.06em}
+.ev3-athlete-name{font-size:clamp(28px,4vw,56px);line-height:1.3;color:var(--ea-text);margin:8px 0 14px!important}
+.ev3-athlete-rank{font-size:14px;color:var(--ea-muted)}
+.ev3-marks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}
+.ev3-mark{padding:13px 10px;background:var(--ea-panel2);border:1px solid var(--ea-line);border-radius:4px;min-width:0}
+.ev3-mark span{display:block;color:var(--ea-muted);font-size:12px;font-weight:700;margin-bottom:5px}
+.ev3-mark strong{display:block;color:var(--ea-text);font-size:clamp(17px,3vw,30px);line-height:1.1;white-space:nowrap}
+.ev3-people-list{display:grid;gap:5px;margin-top:13px}
+.ev3-person-row{display:grid;grid-template-columns:27px minmax(0,1fr) auto;gap:9px;align-items:center;min-height:47px;padding:8px;border:1px solid var(--ea-line);border-left:3px solid var(--ev3-team);background:var(--ea-panel2);border-radius:3px;color:var(--ea-text);text-align:left;cursor:pointer}
+.ev3-person-row[aria-pressed="true"]{border-color:var(--ea-accent)}
+.ev3-person-row span:first-child{font-family:var(--eh-numeral);font-size:18px;font-weight:850}
+.ev3-person-row small{display:block;color:var(--ea-muted);font-size:12px;margin-top:3px}
+.ev3-person-row strong:last-child{font-family:var(--eh-numeral);font-size:16px;white-space:nowrap}
+.ev3-athlete-animation{animation:ev3-swipe .35s ease both}
+.ev3-replay-headline{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ev3-replay-status{color:var(--ea-muted);font-size:12px;font-weight:800;letter-spacing:.05em}
+.ev3-replay-row{padding:9px 0;border-bottom:1px solid var(--ea-line);display:grid;grid-template-columns:31px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:58px;position:relative}
+.ev3-replay-row .ev3-pos{font-family:var(--eh-numeral);font-size:23px;font-weight:900}
+.ev3-replay-name{border-left:4px solid var(--ev3-team);padding-left:9px;font-weight:750;font-size:14px;overflow-wrap:anywhere}
+.ev3-replay-name small{display:block;font-size:12px;color:var(--ea-muted);font-weight:500;margin-top:3px}
+.ev3-replay-gap{font-size:18px;font-weight:900;white-space:nowrap}
+.ev3-replay-bar{grid-column:2/-1;height:4px;background:var(--ea-line);border-radius:3px;overflow:hidden;display:block}
+.ev3-replay-bar i{height:100%;display:block;width:var(--ev3-width);background:var(--ev3-team);transition:width .6s;transform-origin:left;animation:ev3-bar .55s ease both}
+.ev3-delta{font-size:12px;margin-left:4px;color:var(--ea-muted)}
+.ev3-delta.up{color:var(--ea-positive)}.ev3-delta.down{color:var(--ea-negative)}
+@keyframes ev3-swipe{from{opacity:.1;transform:translateX(10px)}to{opacity:1;transform:translateX(0)}}
+@keyframes ev3-bar{from{transform:scaleX(.1)}to{transform:scaleX(1)}}
+@media(max-width:900px){.ev3-layout{grid-template-columns:1fr}.ev3-info{min-height:0}.eh-hero{min-height:480px}.ev3-course-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:520px){.eh-hero{min-height:440px}.eh-hero h1{font-size:clamp(40px,11vw,57px);letter-spacing:.025em}.eh-hero h1 span{font-size:.9em}.ev3-canvas{height:235px}.ev3-course-title{font-size:26px!important}.ev3-marks{gap:5px}.ev3-mark{padding:10px 5px}.ev3-mark strong{font-size:17px}.ev3-replay-row{gap:6px}.ev3-replay-gap{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.ev3-replay-bar i,.ev3-athlete-animation{animation:none!important;transition:none!important}}
+.eh-paused .ev3-replay-bar i,.eh-paused .ev3-athlete-animation{animation:none!important}
