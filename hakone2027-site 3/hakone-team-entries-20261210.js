@@ -63,7 +63,7 @@ window.hakoneTeamEntry20261210 = {
       {"name":"大和田 春","grade":3,"international":false,"marks":["14:40.85","30:26.79","1:03:50"]},
       {"name":"瀬間 元輔","grade":3,"international":false,"marks":["14:04.97","29:20.39","1:01:57"]},
       {"name":"山口 竣平","grade":3,"international":false,"marks":["13:17.19","27:59.47",null]},
-      {"name":"吉倉","grade":3,"international":false,"marks":["13:37.61","28:13.07","1:02:26"]},
+      {"name":"吉倉 ナヤブ直希","grade":3,"international":false,"marks":["13:37.61","28:13.07","1:02:26"]},
       {"name":"鈴木 琉胤","grade":2,"international":false,"marks":["13:20.64","30:40.21",null]},
       {"name":"多田 真","grade":2,"international":false,"marks":["14:26.60","29:45.30","1:03:02"]},
       {"name":"堀野 正太","grade":2,"international":false,"marks":["14:08.70","29:15.33","1:02:28"]},

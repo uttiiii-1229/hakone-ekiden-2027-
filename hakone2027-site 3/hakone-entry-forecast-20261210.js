@@ -1,71 +1,39 @@
 (() => {
   const entry = window.hakoneTeamEntry20261210;
   const meets = window.hakoneDecemberMeetIds.map(id => window.universityMeetResultsAutoDB.meets[id]);
-  const nameKey = name => name.normalize('NFKC').replace(/[\s・･]/g, '').replace(/[髙﨑神齋齊邉邊]/g,
-    letter => ({髙:'高',﨑:'崎',神:'神',齋:'斎',齊:'斉',邉:'辺',邊:'辺'})[letter]);
   const seconds = time => time ? time.split(':').reduce((sum, part) => sum * 60 + Number(part), 0) : Infinity;
-  const athleteKey = (team, name) => team + '/' + nameKey(name);
-  const clamp = (value, max) => Math.min(max, Math.max(0, value));
-  const round = value => Number(value.toFixed(1));
   const esc = value => String(value ?? '—').replace(/[&<>"']/g,
     char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
 
-  const recent = new Map();
-  for (const meet of meets) {
-    for (const [eventName, event] of Object.entries(meet.events)) {
-      if (!eventName.startsWith('男子')) continue;
-      const distance = ['5000m','10000m','ハーフ','10マイル'].findIndex(label => eventName.startsWith('男子'+label));
-      if (distance < 0) continue;
-      for (const [, name, team, , mark] of event.rows) {
-        const time = seconds(mark);
-        if (!Number.isFinite(time) || !mark.includes(':')) continue;
-        const key = athleteKey(team, name);
-        const records = recent.get(key) || [];
-        if (time < seconds(records[distance]?.mark)) records[distance] = {mark, meet: meet.name};
-        recent.set(key, records);
-      }
-    }
-  }
+  // Freeze the published December 10 forecast for the side-by-side comparison.
+  const scoreRows = [
+    {"team":"國學院大學","parts":[33.6,24,18.9,8.5,8],"note":"評価上位10人のうち、追加大会で確認できた走者は6人。前回の区間予想の10人は全員登録。","score":93},
+    {"team":"青山学院大学","parts":[32.3,23.4,17.8,8,7],"note":"評価上位10人のうち、追加大会で確認できた走者は8人。前回の区間予想から登録外となった選手は折田 壮太。","score":88.5},
+    {"team":"中央大学","parts":[32.9,22,17.8,8.3,7],"note":"評価上位10人のうち、追加大会で確認できた走者は10人。前回の区間予想の10人は全員登録。","score":88},
+    {"team":"早稲田大学","parts":[32,22.4,15.5,9.1,9],"note":"評価上位10人のうち、追加大会で確認できた走者は4人。前回の区間予想から登録外となった選手は吉倉 ナヤブ直希。","score":88},
+    {"team":"創価大学","parts":[32.1,19.7,17.2,9,7],"note":"評価上位10人のうち、追加大会で確認できた走者は9人。前回の区間予想から登録外となった選手は衣川 勇太、池邊 康太郎。","score":85},
+    {"team":"駒澤大学","parts":[32.2,21.4,17,6.7,7],"note":"評価上位10人のうち、追加大会で確認できた走者は5人。前回の区間予想から登録外となった選手は菅谷 希弥。","score":84.3},
+    {"team":"順天堂大学","parts":[31.1,23,15.9,6.4,7],"note":"評価上位10人のうち、追加大会で確認できた走者は3人。前回の区間予想の10人は全員登録。","score":83.4},
+    {"team":"帝京大学","parts":[31,20,17,7.8,7],"note":"評価上位10人のうち、追加大会で確認できた走者は7人。前回の区間予想の10人は全員登録。","score":82.8},
+    {"team":"大東文化大学","parts":[31.1,17.4,16.1,8.2,7],"note":"評価上位10人のうち、追加大会で確認できた走者は9人。前回の区間予想から登録外となった選手はエヴァンス キプロップ。","score":79.8},
+    {"team":"東洋大学","parts":[30.7,18,15.4,6.4,7],"note":"評価上位10人のうち、追加大会で確認できた走者は9人。前回の区間予想の10人は全員登録。","score":77.5},
+    {"team":"城西大学","parts":[29.7,18.4,14.8,7,7],"note":"評価上位10人のうち、追加大会で確認できた走者は7人。前回の区間予想から登録外となった選手は山本 聖也。","score":76.9},
+    {"team":"日本大学","parts":[31.5,16.4,15.5,8.2,5],"note":"評価上位10人のうち、追加大会で確認できた走者は9人。前回の区間予想から登録外となった選手は片桐 禅太。","score":76.6},
+    {"team":"東海大学","parts":[29.9,18,15.3,6.8,6],"note":"評価上位10人のうち、追加大会で確認できた走者は6人。前回の区間予想の10人は全員登録。","score":76},
+    {"team":"中央学院大学","parts":[30.2,17,15.9,5.4,6],"note":"評価上位10人のうち、追加大会で確認できた走者は2人。前回の区間予想の10人は全員登録。","score":74.5},
+    {"team":"専修大学","parts":[29.9,16,15.9,6.3,6],"note":"評価上位10人のうち、追加大会で確認できた走者は8人。前回の区間予想の10人は全員登録。","score":74.1},
+    {"team":"山梨学院大学","parts":[30.6,16,14.2,6,6],"note":"評価上位10人のうち、追加大会で確認できた走者は6人。前回の区間予想の10人は全員登録。","score":72.8},
+    {"team":"法政大学","parts":[28.8,15,14.2,6.4,6],"note":"評価上位10人のうち、追加大会で確認できた走者は9人。前回の区間予想の10人は全員登録。","score":70.4},
+    {"team":"神奈川大学","parts":[29,14.3,13.9,5.7,6],"note":"評価上位10人のうち、追加大会で確認できた走者は4人。前回の区間予想から登録外となった選手は清水 陽永。","score":68.9},
+    {"team":"日本体育大学","parts":[28.2,14,13.7,5.7,6],"note":"評価上位10人のうち、追加大会で確認できた走者は4人。前回の区間予想の10人は全員登録。","score":67.6},
+    {"team":"東京農業大学","parts":[29.5,13.7,14.2,5.7,4],"note":"評価上位10人のうち、追加大会で確認できた走者は4人。前回の区間予想から登録外となった選手は内田 温規、梅原 悠良。前回予想で見込んだ山の経験者が登録外のため、山の評価を下げました。","score":67.1}
+  ];
 
-  function roadEquivalent(marks) {
-    const [, ten, half] = marks;
-    if (!Number.isFinite(ten) && !Number.isFinite(half)) return 4000;
-    if (!Number.isFinite(half)) return ten * 2.20 + 25;
-    if (!Number.isFinite(ten)) return half;
-    return 0.8 * half + 0.2 * (ten * 2.20);
-  }
-
-  const scoreRows = hakoneScoreRows20261101.map(prior => {
-    const roster = entry.teams[prior.team];
-    const oldOrder = window.hakoneCurrentOrders20261101.teams[prior.team].runners;
-    const registered = new Set(roster.map(p => nameKey(p.name)));
-    const unavailable = oldOrder.filter(p => !registered.has(nameKey(p.name)));
-    const registeredMountain = oldOrder.slice(4,6).filter(p => p.mountainConfirmed);
-    const missingMountain = registeredMountain.filter(p => !registered.has(nameKey(p.name))).length;
-    const runners = roster.map(p => {
-      const results = recent.get(athleteKey(prior.team, p.name));
-      const marks = p.marks.map((mark, i) => Math.min(seconds(mark), seconds(results?.[i]?.mark)));
-      return {equivalent: roadEquivalent(marks), hasRecent: Boolean(results?.some(Boolean)), international:p.international};
-    }).sort((a,b) => a.equivalent - b.equivalent);
-    const firstInternational = runners.find(r => r.international);
-    const eligible = runners.filter(r => !r.international || r === firstInternational);
-    const average = (start,end) => eligible.slice(start,end).reduce((sum,r) => sum + r.equivalent,0) / (end-start);
-    const recentCount = eligible.slice(0,10).filter(r => r.hasRecent).length;
-    const parts = [
-      round(clamp((prior.parts[0] + 35 - (average(0,10)-3640)/27)/2,35)),
-      round(clamp(prior.parts[1] - unavailable.length * 0.65,25)),
-      round(clamp((prior.parts[2] + 20 - (average(7,13)-3690)/25)/2,20)),
-      round(clamp(prior.parts[3] * 0.85 + recentCount * 0.15,10)),
-      clamp(prior.parts[4] - 2 * missingMountain,10)
-    ];
-    const note = '評価上位10人のうち、追加大会で確認できた走者は' + recentCount + '人。' +
-      (unavailable.length ? '前回の区間予想から登録外となった選手は' + unavailable.map(p => p.name).join('、') + '。' : '前回の区間予想の10人は全員登録。') +
-      (missingMountain ? '前回予想で見込んだ山の経験者が登録外のため、山の評価を下げました。' : '');
-    return {team:prior.team, parts, note, score:round(parts.reduce((a,b) => a+b,0))};
-  }).sort((a,b) => b.score-a.score || b.parts[0]-a.parts[0] || b.parts[1]-a.parts[1]);
-
-  teams.splice(0,teams.length,...scoreRows.map(r => ({
-    name:r.team, score:r.score, note:r.note, tags:['12月10日更新','チームエントリー反映','秋冬の記録会反映']
+  const model=window.hakoneModelV1;
+  const rankedRosters=Object.fromEntries(scoreRows.map(({team})=>[team,entry.teams[team]]));
+  const predictions=model.predict(rankedRosters,2027,model.collect(2027));
+  teams.splice(0,teams.length,...predictions.map(r=>({
+    name:r.team, score:r.score, note:'2027年箱根駅伝の暫定戦力評価', tags:['12月21日更新','20項目評価']
   })));
 
   const rosterDistances = ['5000m', '10000m', 'ハーフマラソン'];
@@ -111,9 +79,9 @@
 
   function rosterAverages(team) {
     const rows = rosterDistances.map((distance, index) => {
-      const cells = rosterStats[team][index].map(stat => {
+      const cells = rosterStats[team][index].map((stat,group) => {
         const rank = stat.rank ? ` <strong>${stat.rank}位</strong>` : '';
-        return `<td>${averageTime(stat.units, index === 2)}${rank} <small>（${stat.count}人）</small></td>`;
+        return `<td>${averageTime(stat.units, index === 2)}${rank} <small>（${stat.count}人${group===0?`・欠損${entry.teams[team].length-stat.count}人`:''}）</small></td>`;
       });
       return `<tr><th scope="row">${distance}</th>${cells.join('')}</tr>`;
     });
@@ -139,15 +107,15 @@
     const archiveStart = historical.indexOf('<section class="hakone-ideal-orders hakone-current-orders">');
     const archive = archiveStart < 0 ? '' : historical.slice(archiveStart, historical.lastIndexOf('</section>'));
     return `<section class="container page forecast-refresh-page">
-      <div class="page-header"><h1>2027 箱根駅伝予想</h1><p>12月10日更新。チームエントリーと秋冬の記録会を反映しました。</p></div>
+      <div class="page-header"><h1>2027 箱根駅伝予想</h1><p>12月21日更新。登録選手の走力を20項目で評価しました。</p></div>
+      ${window.renderHakoneModelV1(model,predictions,scoreRows)}
       <section class="hakone-ideal-orders"><h2>公式チームエントリー</h2>
       <p>20大学と関東学生連合の各16人。タイムは関東学連の登録資料に掲載された公認最高記録です。区間エントリーは12月29日発表予定です。</p>
-      <p>上位10人は種目ごとに記録の速い順で集計。記録欄が空欄の選手はその種目の平均から除き、集計人数を表示します。順位は出場20大学の平均タイムを速い順に比較し、表示タイムが同じ場合は同順位です。関東学生連合は参考タイムを掲載します。</p>
+      <p>上位10人は種目ごとに記録の速い順で集計。記録欄が空欄の選手はその種目の平均から除き、集計人数と欠損数を表示します。順位は出場20大学の平均タイムを速い順に比較し、表示タイムが同じ場合は同順位です。関東学生連合は参考タイムを掲載します。</p>
       <div class="hakone-ideal-team-list">${Object.keys(entry.teams).map(rosterCard).join('')}</div>
       <p class="forecast-sources"><a href="${esc(entry.source)}" target="_blank" rel="noopener">関東学連のチームエントリー一覧</a></p></section>
-      <h2>総合順位予想・総合戦力点</h2><p>順位対象は出場20大学。ハーフを軸に10000mで補完し、上位10人と8〜13番手の平均を評価しました。留学生は出走枠に合わせて1人までとしています。全日本・箱根予選会を反映した11月の評価を基準に、登録外の走者と山の経験者、直近の出走を加味しています。</p>
-      ${forecastScoreGuide20261012(hakoneScoreAxes20261012)}
-      ${forecastScoreCards20261012(scoreRows,hakoneScoreAxes20261012)}
+      <details class="forecast-course-guide"><summary>12月10日時点の旧方式順位（保存版）</summary>
+        ${forecastScoreCards20261012(scoreRows,hakoneScoreAxes20261012)}</details>
       <details class="forecast-course-guide"><summary>今回追加した大会・記録会</summary><p>大会によって、大学選手を中心とした確認済みの成績を掲載しています。</p><ul>
       ${meets.map(meet=>`<li>${esc(meet.period)} <a href="${esc(meet.source)}" target="_blank" rel="noopener">${esc(meet.name)}</a></li>`).join('')}
       </ul></details>
@@ -159,7 +127,7 @@
     renderBeforeEntries(route);
     if (route === 'home') {
       const label = document.querySelector('.eyebrow');
-      if (label?.textContent.startsWith('Data update')) label.textContent = 'Data update 2026.12.10';
+      if (label?.textContent.startsWith('Data update')) label.textContent = 'Data update 2026.12.21';
     }
   };
   if (location.hash === '#prediction' || !location.hash || location.hash === '#home') render(location.hash.slice(1) || 'home');
