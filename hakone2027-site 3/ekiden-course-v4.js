@@ -27,7 +27,9 @@ const photos=[
 ];
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const file=p=>encodeURIComponent(p[2].replace(/ /g,'_'));
-const url=p=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+file(p)+'?width=1280';
+const photoHosts=['upload','thumb','thumb','upload','thumb','upload'];
+const photoDirs=['9/96','3/34','f/fb','f/fb','9/94','9/94'];
+const url=p=>{const i=photos.indexOf(p),f=file(p);return 'https://'+photoHosts[i]+'.wikimedia.org/wikipedia/commons/'+(i===3?photoDirs[i]+'/'+f:'thumb/'+photoDirs[i]+'/'+f+'/1280px-'+f);};
 const source=p=>'https://commons.wikimedia.org/wiki/File:'+file(p);
 const $=id=>document.getElementById(id);
 const media=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -66,7 +68,7 @@ function choose(i){leg=Math.max(0,Math.min(9,i));km=0;stop();const d=getLeg();$(
 function stop(){if(timer!==null){clearInterval(timer);timer=null;}const b=$('ev4-play');if(b){b.textContent='▶ コース再生';b.setAttribute('aria-pressed','false');}}
 function play(){if(timer!==null){stop();return;}if(km>=getLeg()[0])km=0;const b=$('ev4-play');b.textContent='Ⅱ 一時停止';b.setAttribute('aria-pressed','true');timer=setInterval(()=>{if(!$('ev4-course')){stop();return;}km=Math.min(getLeg()[0],km+.1);update();if(km>=getLeg()[0])stop();},120);}
 function caption(i){const p=photos[i];if(!$('ev4-photo-label'))return;$('ev4-photo-label').textContent=p[0]+'  ｜  '+p[1];$('ev4-photo-credit').innerHTML='<a href="'+source(p)+'" target="_blank" rel="noopener">'+esc(p[3])+' / Wikimedia Commons</a> · <a href="'+p[5]+'" target="_blank" rel="noopener">'+p[4]+'</a>（表示時トリミング）';}
-function show(i,direction=1,attempt=0){if(!$('ev4-photo-0')||attempt>=photos.length)return;i=(i+photos.length)%photos.length;const currentToken=++token,next=1-activeImage,el=$('ev4-photo-'+next);el.onload=()=>{if(token!==currentToken||!el.isConnected)return;$('ev4-photo-'+activeImage)?.classList.remove('visible');el.classList.add('visible');activeImage=next;slide=i;caption(i);};el.onerror=()=>{if(token===currentToken)show(i+direction,direction,attempt+1);};el.src=url(photos[i]);}
+function show(i,direction=1,attempt=0){if(!$('ev4-photo-0'))return;if(attempt>=photos.length){if(!$('ev4-photo-'+activeImage).naturalWidth){$('ev4-photo-label').textContent='風景写真を読み込めませんでした';$('ev4-photo-credit').textContent='画像配信元への接続をご確認ください。';}return;}i=(i+photos.length)%photos.length;const currentToken=++token,next=1-activeImage,el=$('ev4-photo-'+next);el.onload=()=>{if(token!==currentToken||!el.isConnected)return;$('ev4-photo-'+activeImage)?.classList.remove('visible');el.classList.add('visible');activeImage=next;slide=i;caption(i);};el.onerror=()=>{if(token===currentToken)show(i+direction,direction,attempt+1);};el.src=url(photos[i]);}
 function syncSlideshow(){clearInterval(slideTimer);slideTimer=null;const home=$('eh-home');if(!home||slidePaused||media.matches||document.hidden||home.classList.contains('eh-paused')||navigator.connection?.saveData)return;slideTimer=setInterval(()=>show(slide+1),6500);}
 const numeric=/^[+±−-]?(?:\d[\d,]*(?:\.\d+)?(?::\d{1,2}(?:\.\d+)?)?)(?::\d{1,2}(?:\.\d+)?)?(?:\s*(?:%|点|位|秒|分|m|km|件|人|校|年|区|回))?$/;
 function numberFonts(){const app=$('app');if(!app)return;app.querySelectorAll('td, .ea-rank, .ea-value, .ea-score, .ea-points, .score, .rank, .time, .record-time, .pb-time').forEach(el=>el.classList.toggle('ev4-num',numeric.test(el.textContent.trim())));}
