@@ -3,6 +3,8 @@
 <head>
   <script data-force-top-init>if('scrollRestoration' in history)history.scrollRestoration='manual';window.scrollTo(0,0);document.documentElement.scrollTop=0;</script>
   <meta charset="utf-8" />
+  <script data-initial-theme>try{document.documentElement.dataset.eaTheme=localStorage.getItem("ekiden-ui-theme")==="light"?"light":"dark"}catch(_){document.documentElement.dataset.eaTheme="dark"}</script>
+  <style data-initial-render-guard>html:not(.app-ready){background:#07080a}html[data-ea-theme="light"]:not(.app-ready){background:#f2f5f9}html:not(.app-ready) #app{visibility:hidden}</style>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0b376d" />
   <meta name="description" content="箱根駅伝・出雲駅伝・全日本大学駅伝の大会記録、大学・選手データ、予想をまとめる大学駅伝データベース" />
@@ -24,7 +26,7 @@
   <link rel="stylesheet" href="all-athlete-directory-v2.css?v=20260910-rank1" />
   <link rel="stylesheet" href="hakone-qualifier-page.css" />
   <link rel="stylesheet" href="three-ekiden-quiz.css?v=20260908-random1" />
-  <style data-initial-render-guard>html:not(.app-ready) #app{visibility:hidden}</style>  <link rel="stylesheet" href="ekiden-analytics-ui.css?v=20261221-ui1" />
+    <link rel="stylesheet" href="ekiden-analytics-ui.css?v=20261221-ui1" />
   <link rel="stylesheet" href="ekiden-home-v2.css?v=20261221-ui2" />
   <link rel="stylesheet" href="ekiden-home-v3.css?v=20261221-ui3" />
   <link rel="stylesheet" href="ekiden-course-v4.css?v=20261221-ui4" />
@@ -137,7 +139,7 @@
   <script src="hakone-model-v1-backtest.js"></script>
   <script src="hakone-model-v1-view.js"></script>
   <script src="hakone-entry-forecast-20261210.js?v=model-v1"></script>
-  <script data-initial-render-ready>document.documentElement.classList.add('app-ready');</script>  <script src="highschool-ekiden-db.js"></script>
+    <script src="highschool-ekiden-db.js"></script>
   <script src="highschool-ekiden-archive-men.js"></script>
   <script src="highschool-ekiden-archive-women.js"></script>
   <script src="highschool-ekiden-2026.js"></script>
@@ -148,6 +150,7 @@
   <script src="ekiden-home-v3.js?v=20261221-ui4"></script>
   <script src="ekiden-course-v4.js?v=20261221-ui5"></script>
   <script src="ekiden-rank-jump-v5.js?v=20261221-ui5"></script>
+  <script data-initial-render-ready>document.documentElement.classList.add('app-ready');</script>
 </body>
 </html>
 
