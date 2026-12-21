@@ -1,0 +1,11 @@
+/* Compact, original page-local navigation matching the dark/light palette. */
+.ev5-jump-nav{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 22px;padding:0}
+.ev5-jump-nav button{display:flex;align-items:center;justify-content:space-between;gap:24px;min-width:155px;min-height:46px;padding:10px 17px;border:1px solid var(--ea-line,#ced7e2);border-radius:4px;background:var(--ea-panel,#fff);color:var(--ea-text,#14212f);font:inherit;font-weight:750;cursor:pointer;text-align:left;transition:border-color .15s,background .15s}
+.ev5-jump-nav button span:last-child{color:var(--ea-accent,#aa2441);font-size:17px;line-height:1}
+.ev5-jump-nav button:hover{border-color:var(--ea-accent,#aa2441);background:var(--ea-panel2,#f5f6f9)}
+.ev5-jump-nav button:focus-visible{outline:2px solid var(--ea-accent,#aa2441);outline-offset:3px}
+.ev5-jump-nav button:disabled{opacity:.45;cursor:default}
+.ev5-rank-target{scroll-margin-top:100px}
+.ev5-rank-target:focus:not(:focus-visible){outline:none}
+@media(max-width:520px){.ev5-jump-nav{gap:8px;margin-bottom:16px}.ev5-jump-nav button{flex:1;min-width:0;gap:8px;min-height:44px;padding:9px 12px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.ev5-jump-nav button{transition:none}}
