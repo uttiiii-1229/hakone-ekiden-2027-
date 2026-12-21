@@ -13,9 +13,6 @@ body,button,input,select,textarea{font-family:var(--ev4-body)}
 .ev4-photo.visible{opacity:1;transform:scale(1.07)}
 .eh-hero:before{background:linear-gradient(90deg,#08090df5 0%,#08090dbb 35%,#08090d12 79%),linear-gradient(0deg,#06070adf,transparent 74%)}
 .ev4-slideshow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:22px;position:relative;color:#e4e7ee}
-.ev4-slideshow p{font-weight:700;margin:0 0 4px;font-size:13px;letter-spacing:.04em}
-#ev4-photo-credit{font-size:10px;color:#c5c9d1;line-height:1.6}
-#ev4-photo-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .ev4-slide-buttons{display:flex;gap:5px}
 .ev4-slide-buttons button{color:#fff;background:#10131abc;border:1px solid #b0b9cd55;border-radius:3px;min-width:34px;min-height:34px;font-size:16px;cursor:pointer}
 .ev4-slide-buttons button:hover{background:#f4f5f626}
@@ -59,3 +56,8 @@ body,button,input,select,textarea{font-family:var(--ev4-body)}
 .eh-paused .ev4-photo,.eh-paused .ev4-photo.visible{transition:none;transform:none}
 @media(max-width:650px){.ev4-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}.ev4-tabs button{min-height:48px;padding:4px}.ev4-tabs strong{font-size:22px}.ev4-readouts{grid-template-columns:repeat(2,minmax(0,1fr))}.ev4-readouts>div{padding:10px}.ev4-top{gap:9px}.ev4-top h3{font-size:22px}.ev4-distance{font-size:30px}.ev4-distance small{font-size:12px}.ev4-transport{gap:6px}.ev4-transport button{padding:8px;font-size:11px}#ev4-checkpoints{grid-template-columns:repeat(2,minmax(0,1fr))}.ev4-stations button{padding:8px}.eh-hero:before{background:linear-gradient(0deg,#08090df7 0%,#08090dbb 45%,#08090d20 100%)}.ev4-slideshow{margin-top:13px}.ev4-photo{object-position:center}}
 @media(prefers-reduced-motion:reduce){.ev4-photo,.ev4-photo.visible{transform:none;transition:none}}
+
+.ev4-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.ev4-photo-sources{font-size:11px;color:var(--ea-muted);margin:0 0 12px;align-self:flex-start;line-height:1.7}
+.ev4-photo-sources summary{cursor:pointer;width:fit-content}
+.ev4-photo-sources ul{padding-left:20px;margin:8px 0}.ev4-photo-sources a{color:inherit;text-decoration:underline;text-underline-offset:2px}.ev4-photo-sources p{margin:6px 0}
