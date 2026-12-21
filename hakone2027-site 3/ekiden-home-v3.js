@@ -113,7 +113,7 @@
  function stopAthlete(){if(athleteTimer!==null){clearInterval(athleteTimer);athleteTimer=null;}}
  function startAthlete(){stopAthlete();if(reduced()||!root?.isConnected||athletes.length<2)return;athleteTimer=setInterval(()=>{if(!root?.isConnected){stopAthlete();return;}if(reduced()||!athleteInView||$('ev3-athletes')?.contains(document.activeElement))return;athleteIndex=(athleteIndex+1)%athletes.length;paintAthlete();},6500);}
  function syncMotion(){
-  const video=$('ev3-hero-motion');if(!video)return;
+  const video=$('ev3-hero-motion');if(!video){if(reduced())stopAthlete();else startAthlete();return;}
   const hero=video.closest('.eh-hero'),save=!!navigator.connection?.saveData;
   if(reduced()||save){video.pause();stopAthlete();return;}
   video.muted=true;
