@@ -32,9 +32,19 @@ window.renderHakoneModelV1 = (model, predictions, previous) => {
           }).join('');
       }).join('')}</tbody></table></div>`;
   }
+  function legEvidence(race){
+    const rank = Number.isInteger(race.rank) ? `・${race.rank}位` : '';
+    return `${source(race)} ${format(race.time)}${rank}`;
+  }
   function runners(team){
     return `<div class="table-wrap"><table><thead><tr><th>区間・想定走者</th><th>区間予想タイム</th><th>配置の根拠</th></tr></thead><tbody>
-      ${team.lineup.map(r=>`<tr><th scope="row">${r.leg}区 ${escaped(r.runner.name)}</th><td>${format(r.value)} ±${Math.round(r.margin)}秒</td><td>${escaped(r.reason)}${r.sources.length?'<br>'+r.sources.map(source).join(' ／ '):''}</td></tr>`).join('')}
+      ${team.lineup.map(r=>{
+        const half = r.runner.officialMarks[2];
+        return `<tr><th scope="row">${r.leg}区 ${escaped(r.runner.name)}<br><small>${escaped(r.role)}</small></th>
+          <td>${format(r.value)} ±${Math.round(r.margin)}秒</td>
+          <td>${escaped(r.reason)}${r.sources.length?'<br>'+r.sources.map(legEvidence).join('<br>'):''}
+          ${half&&[2,8,9,10].includes(r.leg)?`<br><small>公式ハーフPB ${escaped(half)}</small>`:''}</td></tr>`;
+      }).join('')}
       </tbody></table></div>`;
   }
   function athleteTable(team){
@@ -61,15 +71,15 @@ window.renderHakoneModelV1 = (model, predictions, previous) => {
   function backtest(){
     if(!validation)return '';
     const stat=n=>n.toFixed(2);
-    return `<details class="forecast-course-guide"><summary>過去大会での時系列検証</summary>
-      <p>各大会前に公開された公式エントリーと、その年の箱根本戦より前の記録で再計算しました。順位比較の基準は、同じ登録選手の公式ハーフ上位10人平均です（10人に満たない学校は記録のある選手で算出）。2027年の旧方式には当時の戦力点・区間予想が必要なため、過年度の比較にはPB基準を使っています。</p>
+    return `<details class="forecast-course-guide"><summary>前版（1.0.0）の時系列検証</summary>
+      <p>配置改修前のモデルの検証結果です。各大会前に公開された公式エントリーと、その年の箱根本戦より前の記録で再計算しました。順位比較の基準は、同じ登録選手の公式ハーフ上位10人平均です（10人に満たない学校は記録のある選手で算出）。2027年の旧方式には当時の戦力点・区間予想が必要なため、過年度の比較にはPB基準を使っています。</p>
       <div class="table-wrap"><table><thead><tr><th>大会</th><th>対象校</th><th>新方式 順位MAE</th><th>PB基準 順位MAE</th><th>新方式 ρ</th><th>PB基準 ρ</th><th>優勝校的中</th><th>実際の上位3校／10校の的中数</th><th>区間タイムMAE</th><th>総合タイムMAE</th></tr></thead><tbody>
       ${validation.map(r=>`<tr><th scope="row"><a href="${escaped(r.source)}" target="_blank" rel="noopener noreferrer">${r.year}年</a></th><td>${r.count}</td><td>${stat(r.mae)}</td><td>${stat(r.baselineMae)}</td><td>${stat(r.rho)}</td><td>${stat(r.baselineRho)}</td><td>${r.winner?'○':'×'}</td><td>${r.top3} / ${r.seed}</td><td>${format(r.legMae)}</td><td>${format(r.timeMae)}</td></tr>`).join('')}
       </tbody></table></div><p>MAEは平均絶対誤差（小さいほど良い）、ρはスピアマン順位相関（1に近いほど良い）。区間タイムは同じ学校・区間の実績と比較しました。総合タイムは完走校で集計しています。</p></details>`;
   }
   return `<section class="hakone-ideal-orders"><h2>20項目・100点の総合順位予想</h2>
     <p>モデル ${model.version} · ${model.updated}更新 · 出場20大学。各指標を20校内で比較し、根拠が少ないほど中立点に寄せています。主力の出走可否・調整状態は、全校を同じ基準で確認できる資料が不足しているため中立です。</p>
-    <p>区間タイムと推定幅は別計算の暫定値です。山上りと山下りは同区間の実績を個別に参照します。推定幅は目安です。距離換算には、予想時点の公式エントリーで両種目に記録がある選手の比率を使っています。</p>
+    <p>区間タイムと推定幅は別計算の暫定値です。1区は一斉スタートの経験、2区と復路の長区間は長距離ロード、3・7区は高速巡航の実績を加味します。5区と6区はそれぞれ同区間の実績を優先し、山の実績がない選手は暫定候補として表示します。推定幅は目安です。距離換算には、予想時点の公式エントリーで両種目に記録がある選手の比率を使っています。</p>
     <div class="hakone-ideal-team-list">${predictions.map(teamCard).join('')}</div>${backtest()}
     <p class="forecast-sources"><a href="https://www.hakone-ekiden.jp/record/" target="_blank" rel="noopener">箱根公式記録</a> ／ <a href="https://www.hakone-ekiden.jp/course/index.php" target="_blank" rel="noopener">公式コース</a></p></section>`;
 };

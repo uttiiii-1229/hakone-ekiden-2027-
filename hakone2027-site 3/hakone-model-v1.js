@@ -11,6 +11,19 @@ window.hakoneModelV1 = (() => {
   const items = groups.flatMap(([, entries]) => entries);
   const distances = [5,10,21.0975];
   const legs = [21.3,23.1,21.4,20.9,20.8,20.8,21.3,21.4,23.1,23];
+  // Role evidence is drawn from comparable races, not inferred from a runner's physique.
+  const roles = [
+    {label:'集団スタート・終盤の切り替え', track:0.30, opening:0.45, short:0.15, endurance:0.10, roadRisk:38},
+    {label:'23.1km・坂のあるエース区間', long:0.45, endurance:0.35, flat:0.20, roadRisk:50},
+    {label:'下り基調・海沿いの高速巡航', track:0.23, short:0.32, flat:0.25, endurance:0.20, roadRisk:30},
+    {label:'起伏のある海沿い・往路のつなぎ', short:0.10, long:0.26, flat:0.36, endurance:0.28, roadRisk:34},
+    {label:'山上り'},
+    {label:'山下り'},
+    {label:'復路の平地・巡航力', track:0.24, short:0.22, flat:0.30, endurance:0.24, roadRisk:27},
+    {label:'遊行寺坂を含む終盤の粘り', long:0.32, flat:0.30, endurance:0.38, roadRisk:37},
+    {label:'復路最長・単独走での持久力', long:0.42, flat:0.21, endurance:0.37, roadRisk:47},
+    {label:'23kmのアンカー・安定性', long:0.35, flat:0.25, endurance:0.40, roadRisk:46}
+  ];
   const shortDistances = {izumo:[8,5.8,8.5,6.2,6.4,10.2],zennihon:[9.5,11.1,11.9,11.8,12.4,12.8,17.6,19.7]};
   const officialArchive = year => 'https://www.hakone-ekiden.jp/record/record02.php?tn='+(year-1921);
   const standard = [850,1770,3825];
@@ -55,7 +68,7 @@ window.hakoneModelV1 = (() => {
     for (let past=year-4; past<year; past++) {
       for (const [number,rows] of Object.entries(window.hakonePhase2StaticDB?.[past]||{})) {
         const leg = Number(number);
-        const median = add(rows.map(([, ,team,name,mark])=>({team,name,time:time(mark),open:/学生連合|学連選抜/.test(team)})),
+        const median = add(rows.map(([rank, ,team,name,mark])=>({rank,team,name,time:time(mark),open:/学生連合|学連選抜/.test(team)})),
           {id:'hakone-'+past+'-'+leg,label:past+'年 箱根'+leg+'区',year:past,month:1,leg,kind:mountain(leg)?'mountain':'flat',distance:legs[leg-1],source:officialArchive(past)});
         if (median) legTimes[leg-1].push(median);
       }
@@ -63,12 +76,12 @@ window.hakoneModelV1 = (() => {
         const race = window.threeEkidenSectionsDB?.[event]?.[past];
         for (const [number,rows] of Object.entries(race?.sections||{})) {
           const leg=Number(number);
-          add(rows.map(r=>({team:r.team,name:r.athlete?.split(/\s*\([1-4]\)/)[0],grade:Number(r.grade)||Number(r.athlete?.match(/\(([1-4])\)/)?.[1]),time:time(r.time),open:r.openParticipation})),
+          add(rows.map(r=>({rank:r.rank,team:r.team,name:r.athlete?.split(/\s*\([1-4]\)/)[0],grade:Number(r.grade)||Number(r.athlete?.match(/\(([1-4])\)/)?.[1]),time:time(r.time),open:r.openParticipation})),
             {id:event+'-'+past+'-'+leg,label:past+'年 '+(event==='izumo'?'出雲':'全日本')+leg+'区',year:past,month:event==='izumo'?10:11,leg,kind:leg>=7?'long':'short',distance:km[leg-1],source:race.source||(event==='izumo'?'https://www.izumo-ekiden.jp/record/':'https://daigaku-ekiden.com/record/')});
         }
       }
       const qualifier=window.hakoneQualifierDB?.years?.[past];
-      add((qualifier?.individuals||[]).map(r=>({team:r.team,name:r.name,grade:Number(r.grade),time:time(r.time)})),
+      add((qualifier?.individuals||[]).map(r=>({rank:r.rank,team:r.team,name:r.name,grade:Number(r.grade),time:time(r.time)})),
         {id:'qualifier-'+past,label:past+'年 箱根予選会',year:past,month:10,kind:'qualifier',distance:distances[2],source:qualifier?.sources?.individuals||(typeof qualifier?.source==='string'?qualifier.source:'https://www.hakone-ekiden.jp/')});
     }
     for (const meet of Object.values(window.universityMeetResultsAutoDB?.meets||{})) {
@@ -177,25 +190,59 @@ window.hakoneModelV1 = (() => {
       const center=midpoint(matching.map(r=>r.time));
       return [-mean(matching.map(r=>Math.abs(r.time/center-1)))];
     })) : null;
-    const legTimes=legs.map((distance,i)=>{
-      const leg=i+1;
-      if(mountain(leg)){
-        const same=history.filter(r=>r.kind==='mountain'&&r.leg===leg);
-        const ratio=midpoint(same.map(r=>r.time/r.median));
-        const generic=1.006+(ability-1)*0.20;
-        const value=ratio===null?generic:0.78*ratio+0.22*generic;
-        return {value:field[i]*value, margin:ratio===null?(leg===5?185:125):(leg===5?95:72),
-          evidence:ratio===null?0:Math.min(0.90,0.65+0.1*same.length), reason:ratio===null?'同区間未確認・区間中央値へ縮約':'前年以前の同区間成績', sources:same.slice().reverse().slice(0,2)};
-      }
-      let ratio=1+(ability-1)*(leg===2?1.15:1);
-      const same=flat.filter(r=>r.leg===leg);
-      if(same.length) ratio=0.70*ratio+0.30*(1-relative(same));
-      else if(distance>=23&&road.length) ratio=0.88*ratio+0.12*(1-relative(road));
-      const confidence=mean(marks.map(r=>r.confidence));
-      return {value:field[i]*ratio,margin:field[i]*(0.018+0.04*(1-confidence)),evidence:same.length?0.85:confidence*0.75,
-        reason:same.length?'平地の推定走力＋同区間実績':distance>=23&&road.length?'平地の推定走力＋長距離ロード':'距離別の推定走力と区間中央値',sources:same.slice().reverse().slice(0,2)};
-    });
+    const legTimes=roles.map((role,i)=>legEstimate(role,i,history,flat,short,road,marks,medians,field,ability,year));
     return {...person,officialMarks:person.marks,marks,ability,history,flat,short,road,legTimes,recent:mean(residuals),growth,stability};
+  }
+
+  function legEstimate(role, index, history, flat, short, road, marks, medians, field, ability, year) {
+    const leg=index+1;
+    const courseTime=field[index];
+    const order=(rows,count=2)=>rows.slice().sort((a,b)=>b.year-a.year||b.month-a.month).slice(0,count);
+    const same=order(history.filter(r=>r.leg===leg&&(r.kind==='flat'||r.kind==='mountain')),3);
+    const recentRatio = rows => {
+      const weights=rows.map(r=>0.72**Math.max(0,year-1-r.year));
+      const sum=weights.reduce((a,b)=>a+b,0);
+      return sum ? rows.reduce((a,r,i)=>a+weights[i]*(1-r.time/r.median),0)/sum : null;
+    };
+    const sameStrength=recentRatio(same);
+    if(mountain(leg)){
+      const generic=1.006+(ability-1)*0.16;
+      const value=courseTime*(sameStrength===null?generic:0.84*(1-sameStrength)+0.16*generic);
+      const margin=same.length?(leg===5?95:72):(leg===5?185:125);
+      const evidence=same.length?Math.min(0.93,0.70+0.09*same.length):0;
+      const penalty=same.length ? 12*Math.max(0,year-1-same[0].year) : leg===5?95:80;
+      return {value,margin,evidence,placementCost:value+0.22*margin+penalty,role:role.label,sources:same,
+        reason:same.length?'同じ山の区間実績を優先。直近の記録を重く評価。':'同区間の実績を未確認。山の走力は区間中央値に寄せた暫定候補。'};
+    }
+
+    const long=order(road.filter(r=>r.distance>=17.5));
+    // An opening-leg result verifies experience with a mass start, not an athlete's tactics.
+    const opening=order(history.filter(r=>r.leg===1&&(r.kind==='flat'||r.kind==='short')));
+    const shortRaces=order(short);
+    const otherFlat=order(flat.filter(r=>r.leg!==leg));
+    const trackStrength=0.58*(1-marks[0].value/medians[0])+0.42*(1-marks[1].value/medians[1]);
+    const enduranceStrength=1-marks[2].value/medians[2];
+    const values={track:trackStrength,opening:recentRatio(opening),short:recentRatio(shortRaces),
+      long:recentRatio(long),flat:recentRatio(otherFlat),endurance:enduranceStrength};
+    const fit=Object.entries(values).reduce((sum,[type,value])=>sum+(role[type]||0)*clamp(value??(1-ability),-0.075,0.075),0);
+    const experienceWeight=same.length?0.38:0;
+    const roleWeight=0.28;
+    const strength=(1-roleWeight-experienceWeight)*(1-ability)+roleWeight*fit+experienceWeight*(sameStrength??0);
+    const value=courseTime*(1-strength);
+    const confidence=mean(marks.map(m=>m.confidence));
+    const longVerified=flat.length>0||long.length>0||marks[2].pb!==null;
+    const directRisk=longVerified?0:role.roadRisk;
+    const openingRisk=leg===1&&!opening.length?17:0;
+    const aceRisk=leg===2?courseTime*0.16*Math.max(0,ability-0.95):0;
+    const sameCredit=same.length?Math.max(8,31-8*(year-1-same[0].year)):0;
+    const margin=courseTime*(0.016+0.038*(1-confidence))+(longVerified?0:18);
+    const label=leg===1&&opening.length?'駅伝のスタート区間を経験':leg===3||leg===7?'トラック走力と駅伝の巡航実績':
+      long.length?'ハーフ・全日本7〜8区など長距離ロード':'距離別の走力推定';
+    const roleSources=leg===1?[...opening,...shortRaces]:leg===3||leg===7?[...shortRaces,...otherFlat]:[...long,...otherFlat];
+    const sources=[...new Map([...same,...roleSources].map(r=>[r.id,r])).values()].slice(0,3);
+    return {value,margin,evidence:same.length?0.88:confidence*0.74,role:role.label,sources,
+      placementCost:value+0.16*margin+directRisk+openingRisk+aceRisk-sameCredit,
+      reason:[same.length?'箱根の同区間実績':null,label,longVerified?null:'20km前後の実績が薄く推定の幅が大きい'].filter(Boolean).join('。')+'。'};
   }
 
   // The state is the occupied-leg mask plus one bit for the international slot.
@@ -212,7 +259,7 @@ window.hakoneModelV1 = (() => {
           if(mask&(1<<i)) continue;
           const to=mask|(1<<i)|(runner.international?international:0);
           const mark=runner.legTimes[i];
-          const candidate=cost[mask]+mark.value+0.18*mark.margin;
+          const candidate=cost[mask]+mark.placementCost;
           if(candidate<next[to]){
             next[to]=candidate;
             selected[to]=[...paths[mask],{runner,leg:i+1,...mark}];
@@ -274,5 +321,5 @@ window.hakoneModelV1 = (() => {
     return entries;
   }
 
-  return {groups, items, distances, legs, time, mean, collect, predict, teamKey, key, nameKey, version:'1.0.0', updated:'2026-12-21'};
+  return {groups, items, distances, legs, time, mean, collect, predict, teamKey, key, nameKey, version:'1.1.0', updated:'2026-12-23'};
 })();

@@ -33,7 +33,7 @@
   const rankedRosters=Object.fromEntries(scoreRows.map(({team})=>[team,entry.teams[team]]));
   const predictions=model.predict(rankedRosters,2027,model.collect(2027));
   teams.splice(0,teams.length,...predictions.map(r=>({
-    name:r.team, score:r.score, note:'2027年箱根駅伝の暫定戦力評価', tags:['12月21日更新','20項目評価']
+    name:r.team, score:r.score, note:'2027年箱根駅伝の暫定戦力評価', tags:['12月23日更新','20項目評価']
   })));
 
   const rosterDistances = ['5000m', '10000m', 'ハーフマラソン'];
@@ -107,7 +107,7 @@
     const archiveStart = historical.indexOf('<section class="hakone-ideal-orders hakone-current-orders">');
     const archive = archiveStart < 0 ? '' : historical.slice(archiveStart, historical.lastIndexOf('</section>'));
     return `<section class="container page forecast-refresh-page">
-      <div class="page-header"><h1>2027 箱根駅伝予想</h1><p>12月21日更新。登録選手の走力を20項目で評価しました。</p></div>
+      <div class="page-header"><h1>2027 箱根駅伝予想</h1><p>12月23日更新。過去の区間成績と距離適性をもとに、想定区間配置を更新しました。</p></div>
       ${window.renderHakoneModelV1(model,predictions,scoreRows)}
       <section class="hakone-ideal-orders"><h2>公式チームエントリー</h2>
       <p>20大学と関東学生連合の各16人。タイムは関東学連の登録資料に掲載された公認最高記録です。区間エントリーは12月29日発表予定です。</p>
@@ -127,7 +127,7 @@
     renderBeforeEntries(route);
     if (route === 'home') {
       const label = document.querySelector('.eyebrow');
-      if (label?.textContent.startsWith('Data update')) label.textContent = 'Data update 2026.12.21';
+      if (label?.textContent.startsWith('Data update')) label.textContent = 'Data update 2026.12.23';
     }
   };
   if (location.hash === '#prediction' || !location.hash || location.hash === '#home') render(location.hash.slice(1) || 'home');
