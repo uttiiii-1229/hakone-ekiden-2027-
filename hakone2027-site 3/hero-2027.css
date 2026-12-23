@@ -1,8 +1,7 @@
 .hero {
   min-height: 300px;
   background:
-    linear-gradient(90deg, rgba(4,31,68,.34) 0%, rgba(4,31,68,.12) 48%, rgba(4,31,68,.02) 100%),
-    url('hakone-home-hero-2027.jpg') center center / cover no-repeat;
+    linear-gradient(90deg, rgba(4,31,68,.34) 0%, rgba(4,31,68,.12) 48%, rgba(4,31,68,.02) 100%);
 }
 .hero::before,
 .hero::after { display: none; }
@@ -22,8 +21,7 @@
   .hero {
     min-height: 345px;
     background:
-      linear-gradient(90deg, rgba(4,31,68,.96) 0%, rgba(4,31,68,.85) 54%, rgba(4,31,68,.35) 100%),
-      url('hakone-home-hero-2027.jpg') 68% center / auto 100% no-repeat;
+      linear-gradient(90deg, rgba(4,31,68,.96) 0%, rgba(4,31,68,.85) 54%, rgba(4,31,68,.35) 100%);
   }
   .hero-inner { min-height: 345px; }
   .hero-copy { max-width: 92%; padding: 36px 0; }
