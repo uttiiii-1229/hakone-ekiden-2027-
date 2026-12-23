@@ -252,6 +252,16 @@ window.hakoneModelV1 = (() => {
     cost[0]=0;
     paths[0]=[];
     for (const runner of runners) {
+      const placementCosts=runner.legTimes.map((mark,i)=>{
+        const leg=i+1;
+        const preference=runner.guidePreference;
+        let credit=0;
+        if(Array.isArray(preference)&&preference.includes(leg)) credit=preference.length===1?8:5;
+        if((preference==='往路'||preference==='前半区間')&&leg<=5) credit=2;
+        if(preference==='後半区間'&&leg>=6) credit=2;
+        if(mountain(leg)&&!mark.sources.some(r=>r.kind==='mountain'&&r.leg===leg)) credit=Math.min(credit,2);
+        return {cost:mark.placementCost-credit,matchesPreference:credit>0};
+      });
       const next=cost.slice(), selected=paths.slice();
       for(let mask=0;mask<states;mask++){
         if(!Number.isFinite(cost[mask]) || (runner.international && (mask&international))) continue;
@@ -259,10 +269,11 @@ window.hakoneModelV1 = (() => {
           if(mask&(1<<i)) continue;
           const to=mask|(1<<i)|(runner.international?international:0);
           const mark=runner.legTimes[i];
-          const candidate=cost[mask]+mark.placementCost;
+          const {cost:placementCost,matchesPreference}=placementCosts[i];
+          const candidate=cost[mask]+placementCost;
           if(candidate<next[to]){
             next[to]=candidate;
-            selected[to]=[...paths[mask],{runner,leg:i+1,...mark}];
+            selected[to]=[...paths[mask],{runner,leg:i+1,...mark,matchesPreference}];
           }
         }
       }
@@ -298,8 +309,14 @@ window.hakoneModelV1 = (() => {
   function predict(rosters, year, data) {
     const calibration=calibrate(rosters);
     const medians=distances.map((_,i)=>midpoint(Object.values(rosters).flat().map(r=>time(r.marks?.[i])).filter(Number.isFinite))??standard[i]);
+    const guidePreferences=new Map(Object.entries(year===2027?window.hakoneGuidePreferences2027??{}:{}).flatMap(([team,preferences])=>
+      Object.entries(preferences).map(([name,preference])=>[key(team,name),preference])));
     const entries=Object.entries(rosters).flatMap(([team,roster])=>{
-      const runners=roster.map(p=>runnerDetails(p,data.history.get(key(team,p.name))||[],medians,data.medians,calibration,year));
+      const runners=roster.map(p=>{
+        const athleteKey=key(team,p.name);
+        const runner=runnerDetails(p,data.history.get(athleteKey)||[],medians,data.medians,calibration,year);
+        return {...runner,guidePreference:guidePreferences.get(athleteKey)??null};
+      });
       const lineup=assign(runners);
       return lineup.length===10?[{team,runners,lineup,inputs:scoreInputs(runners,lineup),marks:distances.map((_,i)=>mean(lineup.map(r=>r.runner.marks[i].value))),
         totalTime:Math.round(lineup.reduce((sum,r)=>sum+r.value,0))}]:[];
@@ -321,5 +338,5 @@ window.hakoneModelV1 = (() => {
     return entries;
   }
 
-  return {groups, items, distances, legs, time, mean, collect, predict, teamKey, key, nameKey, version:'1.1.0', updated:'2026-12-23'};
+  return {groups, items, distances, legs, time, mean, collect, predict, teamKey, key, nameKey, version:'1.2.0', updated:'2026-12-23'};
 })();

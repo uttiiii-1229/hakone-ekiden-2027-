@@ -36,6 +36,11 @@ window.renderHakoneModelV1 = (model, predictions, previous) => {
     const rank = Number.isInteger(race.rank) ? `・${race.rank}位` : '';
     return `${source(race)} ${format(race.time)}${rank}`;
   }
+  function guidePreference(runner){
+    const preference=runner.guidePreference;
+    if(!preference)return '';
+    return Array.isArray(preference)?preference.map(leg=>leg+'区').join('・'):preference;
+  }
   function runners(team){
     return `<div class="table-wrap"><table><thead><tr><th>区間・想定走者</th><th>区間予想タイム</th><th>配置の根拠</th></tr></thead><tbody>
       ${team.lineup.map(r=>{
@@ -43,6 +48,7 @@ window.renderHakoneModelV1 = (model, predictions, previous) => {
         return `<tr><th scope="row">${r.leg}区 ${escaped(r.runner.name)}<br><small>${escaped(r.role)}</small></th>
           <td>${format(r.value)} ±${Math.round(r.margin)}秒</td>
           <td>${escaped(r.reason)}${r.sources.length?'<br>'+r.sources.map(legEvidence).join('<br>'):''}
+          ${r.runner.guidePreference?`<br><small>ガイドの希望 ${escaped(guidePreference(r.runner))}${r.matchesPreference?'（配置と一致）':''}</small>`:''}
           ${half&&[2,8,9,10].includes(r.leg)?`<br><small>公式ハーフPB ${escaped(half)}</small>`:''}</td></tr>`;
       }).join('')}
       </tbody></table></div>`;
@@ -50,7 +56,7 @@ window.renderHakoneModelV1 = (model, predictions, previous) => {
   function athleteTable(team){
     const assigned=new Map(team.lineup.map(r=>[r.runner,r.leg]));
     return `<div class="table-wrap"><table><thead><tr><th>登録選手</th><th>5,000m</th><th>10,000m</th><th>ハーフマラソン</th></tr></thead><tbody>
-      ${team.runners.map(r=>`<tr><th scope="row">${escaped(r.name)} <small>${assigned.has(r)?assigned.get(r)+'区':'控え候補'}</small></th>
+      ${team.runners.map(r=>`<tr><th scope="row">${escaped(r.name)} <small>${assigned.has(r)?assigned.get(r)+'区':'控え候補'}</small>${r.guidePreference?`<br><small>ガイドの希望 ${escaped(guidePreference(r))}</small>`:''}</th>
         ${r.marks.map((m,i)=>`<td>${m.pb?'公式PB '+escaped(r.officialMarks[i]):'公式欄 —'}${m.confidence===1?'':`<br>推定 ${format(m.value)} <small>信頼度 ${label(m.confidence)}</small><br><small>${format(m.value-m.margin)}〜${format(m.value+m.margin)} ／ ${escaped(m.method)}${m.sources.length?'<br>'+m.sources.map(source).join(' ／ '):''}</small>`}</td>`).join('')}</tr>`).join('')}
       </tbody></table></div>`;
   }
@@ -80,6 +86,7 @@ window.renderHakoneModelV1 = (model, predictions, previous) => {
   return `<section class="hakone-ideal-orders"><h2>20項目・100点の総合順位予想</h2>
     <p>モデル ${model.version} · ${model.updated}更新 · 出場20大学。各指標を20校内で比較し、根拠が少ないほど中立点に寄せています。主力の出走可否・調整状態は、全校を同じ基準で確認できる資料が不足しているため中立です。</p>
     <p>区間タイムと推定幅は別計算の暫定値です。1区は一斉スタートの経験、2区と復路の長区間は長距離ロード、3・7区は高速巡航の実績を加味します。5区と6区はそれぞれ同区間の実績を優先し、山の実績がない選手は暫定候補として表示します。推定幅は目安です。距離換算には、予想時点の公式エントリーで両種目に記録がある選手の比率を使っています。</p>
+    <p>大会ガイドの⑩欄で確認した8大学の希望区間は、走力や実績が近い候補の配置に使います。配置の比較では1区間を希望した場合に8秒相当、複数区間は5秒相当、往路・後半などの希望は2秒相当を優遇します。同じ山の区間を走った実績がない選手の5・6区は最大2秒相当です。希望による予想タイムの補正はありません。未確認・区間指定なしは中立です。</p>
     <div class="hakone-ideal-team-list">${predictions.map(teamCard).join('')}</div>${backtest()}
     <p class="forecast-sources"><a href="https://www.hakone-ekiden.jp/record/" target="_blank" rel="noopener">箱根公式記録</a> ／ <a href="https://www.hakone-ekiden.jp/course/index.php" target="_blank" rel="noopener">公式コース</a></p></section>`;
 };
