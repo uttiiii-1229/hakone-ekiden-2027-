@@ -1,0 +1,22 @@
+.hakone-history-controls { display:grid; gap:12px; margin:18px 0; }
+.hakone-history-controls .year-select-control { margin:0; }
+.hakone-history-controls .year-select { min-width:0; max-width:100%; }
+.hakone-history-legs { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); gap:8px; }
+.hakone-history-legs .tab { min-width:0; min-height:44px; padding:8px 4px; margin:0; }
+.hakone-digest { padding:clamp(16px,3vw,28px); margin:20px 0 24px; border-radius:14px; background:#151b27; color:#f3f6fb; }
+.hakone-digest h2 { margin:0 0 14px; color:inherit; }
+.hakone-digest p { margin:0 0 10px; }
+.hakone-digest .hakone-digest-label { font-size:.875rem; color:#c2cde1; margin:0 0 4px; }
+.hakone-digest a { color:#fff; }
+.hakone-digest-link { display:block; width:min(100%,480px); border:1px solid #7888a2; border-radius:10px; overflow:hidden; text-decoration:none; }
+.hakone-digest-link:hover { background:#243047; }
+.hakone-digest-link:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+.hakone-digest-poster { position:relative; display:grid; place-items:center; aspect-ratio:16/9; isolation:isolate; background:radial-gradient(ellipse at center,#384657,#0b111b 76%); }
+.hakone-digest-image { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.hakone-digest-image[hidden] { display:none; }
+.hakone-digest-play { z-index:1; display:grid; place-items:center; width:54px; height:54px; padding-inline-start:3px; border:2px solid #fff; border-radius:50%; color:#fff; background:#121928d9; }
+.hakone-digest-duration { position:absolute; right:8px; bottom:8px; padding:2px 6px; border-radius:4px; font-size:.875rem; background:#101827e8; }
+.hakone-digest-caption { display:flex; flex-wrap:wrap; align-items:center; gap:3px 12px; padding:9px 12px; }
+.hakone-digest-caption small { color:#c2cde1; }
+#hakone-overall { margin-top:30px; }
+@media(max-width:620px) { .hakone-history-legs { grid-template-columns:repeat(5,minmax(0,1fr)); } }

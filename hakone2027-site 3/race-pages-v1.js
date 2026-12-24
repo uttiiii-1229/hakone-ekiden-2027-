@@ -1,6 +1,6 @@
 // 過去大会を箱根専用にし、出雲・全日本を独立ページへ分離
 (() => {
-  const hakoneOverallState={year:2026};
+  const hakoneHistoryState={year:2026,section:1};
   const raceState={izumo:{year:2026},zennihon:{year:2026},newyear:{year:2026,section:1}};
   const sectionCounts={hakone:10,izumo:6,zennihon:8,newyear:7};
   const raceMeta={izumo:{title:'出雲駅伝',subtitle:'出雲全日本大学選抜駅伝競走',icon:'⚡'},zennihon:{title:'全日本大学駅伝',subtitle:'秩父宮賜杯 全日本大学駅伝対校選手権大会',icon:'🏃'},newyear:{title:'ニューイヤー駅伝',subtitle:'全日本実業団対抗駅伝競走大会',icon:'🏃'}};
@@ -15,7 +15,7 @@
   function esc(v=''){return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
   function cleanAthlete(name=''){const s=String(name).trim();return s.replace(/\s*\([1-5]\)\s*.*$/,'').trim()||s;}
   function rankLabel(v){return (v===null||v===undefined||v==='')?'—':v;}
-  function hakoneOverallYears(){return Object.keys(window.hakoneOfficialOverallDB||{}).map(Number).sort((a,b)=>b-a);}
+  function hakoneOverallYears(){return [...new Set([...Object.keys(window.hakoneOfficialOverallDB||{}),...Object.keys(window.hakonePhase2StaticDB||{}),...Object.keys(window.hakoneDigestVideos||{})])].map(Number).sort((a,b)=>b-a);}
   function years(race){if(race==='newyear')return Object.keys(window.newyearEkidenDB).map(Number).sort((a,b)=>b-a);const last=2026;return Array.from({length:last-2007+1},(_,i)=>last-i);}
   function edition(race,year){return year-({izumo:1988,zennihon:1968,newyear:1956}[race]);}
   function hakoneOfficial(year){return window.hakoneOfficialOverallDB?.[year]||null;}
@@ -50,20 +50,55 @@
 
   function hakoneOverallResult(year){
     const d=hakoneOfficial(year);
-    if(!d)return `<div class="notice">${year}年の総合・往路・復路データは登録されていません。</div>`;
+    if(!d)return `<div class="notice">${year}年の総合・往路・復路データは登録されていません。${window.hakoneDigestVideos?.[year]?` <a href="https://www.ntv.co.jp/hakone/backnumber/${year-1924}/" target="_blank" rel="noopener noreferrer">日テレ公式の大会ページ</a>`:''}</div>`;
     if(d.status!=='開催')return `<div class="notice"><strong>第${d.edition}回（${year}年）:</strong> ${d.status}</div>`;
     const rs=d.results||[];
     const winner=rs.find(r=>r.rank===1)||rs[0];
     const rows=rs.map(r=>{const ref=r.rank==='参考'||r.outwardRank==='参考'||r.returnRank==='参考';return `<tr class="${ref?'reference-row':''}"><td><strong>${rankLabel(r.rank)}</strong></td><td>${teamButton('hakone',year,r.team)}</td><td>${r.time||'—'}</td><td>${rankLabel(r.outwardRank)}</td><td>${r.outwardTime||'—'}</td><td>${rankLabel(r.returnRank)}</td><td>${r.returnTime||'—'}</td></tr>${detailRow('hakone',year,r.team,7)}`;}).join('');
     return `<div class="race-page-summary"><div class="race-summary-card"><small>大会</small><strong>第${d.edition}回・${year}年</strong></div><div class="race-summary-card"><small>総合優勝</small><strong>${normalizeTeam(winner?.team||'—')}</strong></div><div class="race-summary-card"><small>総合タイム</small><strong>${winner?.time||'—'}</strong></div><div class="race-summary-card"><small>出場チーム</small><strong>${rs.length}チーム</strong></div></div><div class="table-wrap"><table><thead><tr><th>総合順位</th><th>大学・チーム</th><th>総合タイム</th><th>往路順位</th><th>往路タイム</th><th>復路順位</th><th>復路タイム</th></tr></thead><tbody>${rows}</tbody></table></div><div class="notice">大学名をタップすると、その大会の各区間の選手・区間順位・タイムを表示します。${d.source?` <a href="${esc(d.source)}" target="_blank" rel="noopener noreferrer">公式大会記録</a>`:''}</div>`;
   }
-  function hakoneOverallBlock(){
-    const ys=hakoneOverallYears();
-    return `<section class="container page"><div class="page-header"><h1>箱根駅伝 過去大会</h1><p>年度を選ぶと、その大会に出場した全大学・チームの総合成績、往路成績、復路成績をまとめて確認できます。</p></div><div class="year-select-control"><label for="hakoneOverallYearSelect">年度</label><select class="year-select" id="hakoneOverallYearSelect" data-hakone-overall-year-select><option value="" disabled>年を選択</option>${ys.map(y=>`<option value="${y}" ${y===hakoneOverallState.year?'selected':''}>${y}年</option>`).join('')}</select></div><div id="hakone-overall-result">${hakoneOverallResult(hakoneOverallState.year)}</div></section>`;
+  function hakoneSectionContent(){
+    const {year,section}=hakoneHistoryState;
+    return hakoneDetailedHistory(year,section,{showTabs:false})
+      || `<div class="notice">${year}年の${section}区はサイトに区間成績を収録していません。</div>`;
   }
+  function hakoneHistoricalContent(){
+    return hakoneSectionContent()+renderHakoneAlltimeTop10(hakoneHistoryState.section);
+  }
+  function updateHakoneHistory({year=hakoneHistoryState.year,section=hakoneHistoryState.section},fromReplay=false){
+    const host=document.querySelector('#hakone-history');
+    if(!host)return;
+    const changedYear=year!==hakoneHistoryState.year;
+    if(!changedYear&&section===hakoneHistoryState.section)return;
+    Object.assign(hakoneHistoryState,{year,section});
+    if(changedYear)host.querySelector('#hakone-overall-result').innerHTML=hakoneOverallResult(year);
+    host.querySelector('#hakoneDetailedHistory').innerHTML=hakoneHistoricalContent();
+    host.querySelector('#hakone-digest').innerHTML=window.hakoneDigestMarkup(year,section);
+    host.querySelectorAll('[data-history-section]').forEach(button=>{
+      const selected=Number(button.dataset.historySection)===section;
+      button.setAttribute('aria-pressed',String(selected));
+      button.classList.toggle('active',selected);
+    });
+    document.dispatchEvent(new CustomEvent('hakone-history-change',{detail:{year,section,fromReplay}}));
+  }
+  window.hakoneHistorySelection={
+    current:()=>({...hakoneHistoryState}),
+    replay:section=>updateHakoneHistory({section},true)
+  };
 
   historyTemplate=function(){
-    return hakoneOverallBlock()+`<section class="container page" style="padding-top:0"><div class="page-header"><h1>箱根駅伝・全選手区間成績</h1><p>1994〜2026年の33大会を収録。年度と1〜10区を切り替えると、区間順位の直後にその区間の歴代BEST10も表示します。</p></div>${hakoneYearSelect()}<div id="hakoneDetailedHistory">${hakoneDetailedHistory(activeHakoneYear)}${renderHakoneAlltimeTop10(1)}</div></section>`;
+    const years=hakoneOverallYears(),{year,section}=hakoneHistoryState;
+    return `<section class="container page" id="hakone-history">
+      <div class="page-header"><h1>箱根駅伝 過去大会</h1></div>
+      <div class="hakone-history-controls">
+        <div class="year-select-control"><label for="hakoneHistoryYear">大会年</label><select class="year-select" id="hakoneHistoryYear">${years.map(y=>`<option value="${y}"${y===year?' selected':''}>${y}年${hakoneOfficial(y)?.edition?`（第${hakoneOfficial(y).edition}回）`:'（動画）'}</option>`).join('')}</select></div>
+        <div class="hakone-history-legs" role="group" aria-label="区間">${Array.from({length:10},(_,i)=>`<button type="button" class="tab${i+1===section?' active':''}" data-history-section="${i+1}" aria-pressed="${i+1===section}">${i+1}区</button>`).join('')}</div>
+      </div>
+      <section id="hakone-digest" class="hakone-digest" aria-labelledby="hakone-digest-title">${window.hakoneDigestMarkup(year,section)}</section>
+      <div id="hakoneDetailedHistory">${hakoneHistoricalContent()}</div>
+      <section id="hakone-overall" aria-labelledby="hakone-overall-heading"><h2 id="hakone-overall-heading">総合・往路・復路順位</h2><div id="hakone-overall-result">${hakoneOverallResult(year)}</div></section>
+      <div id="hakone-replay-slot"></div>
+    </section>`;
   };
   templates.history=historyTemplate;
 
@@ -97,10 +132,10 @@
   templates.newyear=()=>racePage('newyear');
 
   function rerenderRace(race){const host=document.querySelector(`#race-page-${race}`);if(!host)return;const wrap=document.createElement('div');wrap.innerHTML=racePage(race);host.replaceWith(wrap.firstElementChild);}
-  function rerenderHakoneOverall(){const host=document.querySelector('#hakone-overall-result');if(host)host.innerHTML=hakoneOverallResult(hakoneOverallState.year);}
-  function appendAlltime(section){const host=document.querySelector('#hakoneDetailedHistory');if(!host)return;host.querySelector('.alltime-top10')?.remove();host.insertAdjacentHTML('beforeend',renderHakoneAlltimeTop10(section));}
 
   document.addEventListener('click',e=>{
+    const historySection=e.target.closest('[data-history-section]');
+    if(historySection){updateHakoneHistory({section:Number(historySection.dataset.historySection)});return;}
     const newyearSection=e.target.closest('[data-newyear-section]');
     if(newyearSection){
       const state=raceState.newyear;
@@ -117,14 +152,9 @@
       if(row?.classList.contains('race-team-detail-row')){const open=btn.getAttribute('aria-expanded')!=='true';btn.setAttribute('aria-expanded',String(open));row.hidden=!open;}
       return;
     }
-    const sec=e.target.closest('[data-hakone-unified-section],[data-hakone-static-section],[data-hakone-section]');
-    if(sec){const n=Number(sec.dataset.hakoneUnifiedSection||sec.dataset.hakoneStaticSection||sec.dataset.hakoneSection||1);appendAlltime(n);}
   });
   document.addEventListener('change',e=>{
-    const hov=e.target.closest('[data-hakone-overall-year-select]');
-    if(hov){hakoneOverallState.year=Number(hov.value);rerenderHakoneOverall();return;}
-    const hsec=e.target.closest('[data-hakone-year-select]');
-    if(hsec){setTimeout(()=>appendAlltime(1),0);return;}
+    if(e.target.id==='hakoneHistoryYear'){updateHakoneHistory({year:Number(e.target.value)});return;}
     const rsel=e.target.closest('[data-race-year-select]');
     if(rsel){const race=rsel.dataset.racePage;raceState[race].year=Number(rsel.value);rerenderRace(race);}
   });

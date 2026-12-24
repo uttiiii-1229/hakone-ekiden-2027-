@@ -4,7 +4,7 @@
 const app=document.getElementById('app');
 if(!app)return;
 const configs=[
- {route:'history',page:'#hakone-overall-result',overall:'#hakone-overall-result > .table-wrap',section:'#hakoneDetailedHistory .section-results',sectionFallback:'#hakoneDetailedHistory'},
+ {route:'history',page:'#hakone-overall-result',overall:'#hakone-overall-heading',section:'#hakoneDetailedHistory .section-results',sectionFallback:'#hakoneDetailedHistory'},
  {route:'izumo',page:'#race-page-izumo',overall:'#race-result-izumo > .table-wrap',section:'[data-three-sections="izumo"] > .page-header'},
  {route:'zennihon',page:'#race-page-zennihon',overall:'#race-result-zennihon > .table-wrap',section:'[data-three-sections="zennihon"] > .page-header'},
  {route:'newyear',page:'#race-page-newyear',overall:'#race-result-newyear > .table-wrap',section:'#race-result-newyear > section.data-card'},
@@ -30,7 +30,7 @@ function sync(){
  if(!bar){
   bar=document.createElement('nav');bar.className='ev5-jump-nav';bar.setAttribute('aria-label','大会データ内の移動');
   bar.innerHTML='<button type="button" data-ev5-jump="overall"><span>総合順位</span><span aria-hidden="true">↓</span></button>'+(c.section?'<button type="button" data-ev5-jump="section"><span>区間順位</span><span aria-hidden="true">↓</span></button>':'');
-  header.after(bar);
+  (page.querySelector('.hakone-history-controls')||header).after(bar);
  }
  bar.querySelectorAll('button').forEach(b=>{
   const kind=b.dataset.ev5Jump,t=target(c,kind),id=addAnchor(t,kind);

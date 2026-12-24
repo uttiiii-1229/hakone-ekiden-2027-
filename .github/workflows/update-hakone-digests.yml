@@ -1,0 +1,40 @@
+name: Update Hakone Digest Links
+
+on:
+  schedule:
+    - cron: "17 0 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/update-hakone-digests.py
+      - .github/workflows/update-hakone-digests.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hakone-digest-index
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Refresh links and thumbnails from the official archive
+        run: python3 scripts/update-hakone-digests.py
+      - name: Publish database changes
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add 'hakone2027-site 3/hakone-history-digest-db.js'
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update official Hakone digest links'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi

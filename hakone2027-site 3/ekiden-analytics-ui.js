@@ -86,7 +86,6 @@
   function updatePreset(value){const select=document.getElementById('ea-preset');if(select)select.value=value;}
   function parseTime(t){const p=String(t??'').split(':').map(Number);return p.length===3&&p.every(Number.isFinite)?p[0]*3600+p[1]*60+p[2]:null;}
   function gapFormat(t){if(t===null||!Number.isFinite(t))return '—';return t===0?'トップ': '+'+Math.floor(t/60)+':'+String(t%60).padStart(2,'0');}
-  function availableYears(){return Object.keys(window.hakonePhase2StaticDB||{}).map(Number).filter(y=>Array.from({length:10},(_,i)=>window.hakonePhase2StaticDB[y]?.[i+1]).every(rows=>Array.isArray(rows)&&rows.length)).sort((a,b)=>b-a);}
   function rowsAt(year,leg){return (window.hakonePhase2StaticDB?.[year]?.[leg]||[]).filter(r=>Number.isFinite(Number(r[1]))&&Number(r[1])>0&&!/学生連合|学連選抜|オープン/.test(r[2])).slice().sort((a,b)=>Number(a[1])-Number(b[1]));}
   function cumulative(year,leg,team){let s=0;for(let i=1;i<=leg;i++){const row=rowsAt(year,i).find(r=>r[2]===team);const t=row?parseTime(row[4]):null;if(t===null)return null;s+=t;}return s;}
   function stopReplay(){if(replayTimer!==null){clearInterval(replayTimer);replayTimer=null;}const p=document.getElementById('ea-play');if(p){p.textContent='再生';p.setAttribute('aria-pressed','false');}}
@@ -106,32 +105,42 @@
     finalists.forEach((r,k)=>{const color=palette[k],name=r[2];ctx.strokeStyle=color;ctx.lineWidth=2.3;ctx.beginPath();let started=false;for(let i=0;i<replayLeg;i++){const row=rowsAt(replayYear,i+1).find(x=>x[2]===name);if(!row){started=false;continue;}const x=X(i),y=Y(Number(row[1]));started?ctx.lineTo(x,y):ctx.moveTo(x,y);started=true;}ctx.stroke();const last=rowsAt(replayYear,replayLeg).find(x=>x[2]===name);if(last){ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(replayLeg-1),Y(Number(last[1])),4,0,Math.PI*2);ctx.fill();}});
     const legend=document.getElementById('ea-replay-legend');if(legend)legend.innerHTML=finalists.map((r,i)=>'<span style="--ea-team:'+palette[i]+'">'+esc(r[2])+'</span>').join('');
   }
-  function mountReplay(){
-    if(document.getElementById('ea-replay'))return;const years=availableYears();if(!years.length)return;
-    if(!years.includes(replayYear))replayYear=years[0];replayLeg=1;
-    const section=document.createElement('section');section.className='ea-card ea-replay';section.id='ea-replay';
-    section.innerHTML='<div class="ea-card-head"><div><h2>箱根駅伝・順位リプレイ</h2><p class="ea-note">公式区間DBに基づく通過順位。グラフは総合上位5校、一覧は選択区間の上位10校。</p></div></div><div class="ea-form-row"><label>開催年<select id="ea-year" class="ea-select">'+years.map(y=>'<option value="'+y+'"'+(y===replayYear?' selected':'')+'>'+y+'年</option>').join('')+'</select></label></div><canvas id="ea-replay-chart" class="ea-canvas" role="img" aria-label="箱根駅伝の区間通過順位グラフ"></canvas><div id="ea-replay-legend" class="ea-chart-legend"></div><div class="ea-form-row"><button type="button" id="ea-play" class="ea-secondary" aria-pressed="false">再生</button><button type="button" id="ea-prev-leg" class="ea-secondary" aria-label="前の区間">‹</button><input type="range" class="ea-slider" min="1" max="10" step="1" value="1" id="ea-leg" aria-label="区間"><button type="button" id="ea-next-leg" class="ea-secondary" aria-label="次の区間">›</button></div><h3 id="ea-leg-label">1区終了時点</h3><div id="ea-replay-list" class="ea-ranking"></div>';
-    const page=appRoot.querySelector('.page')||appRoot.firstElementChild||appRoot;
-    const title=page.querySelector('.page-header');if(title)title.after(section);else page.prepend(section);drawReplay();
+  function syncReplay({year,section,fromReplay=false}){
+    const replay=document.getElementById('ea-replay');
+    if(!replay)return;
+    if(!fromReplay)stopReplay();
+    replayYear=year;
+    replayLeg=section;
+    const data=window.hakonePhase2StaticDB?.[year];
+    replay.hidden=!Array.from({length:10},(_,i)=>data?.[i+1]).some(rows=>rows?.length);
+    if(!replay.hidden)drawReplay();
   }
+  function mountReplay(){
+    const slot=document.getElementById('hakone-replay-slot');
+    if(!slot||slot.firstElementChild)return;
+    const section=document.createElement('section');section.className='ea-card ea-replay';section.id='ea-replay';
+    section.innerHTML='<div class="ea-card-head"><div><h2>箱根駅伝・順位リプレイ</h2><p class="ea-note">公式区間DBに基づく通過順位。グラフは総合上位5校、一覧は選択区間の上位10校。</p></div></div><canvas id="ea-replay-chart" class="ea-canvas" role="img" aria-label="箱根駅伝の区間通過順位グラフ"></canvas><div id="ea-replay-legend" class="ea-chart-legend"></div><div class="ea-form-row"><button type="button" id="ea-play" class="ea-secondary" aria-pressed="false">再生</button><button type="button" id="ea-prev-leg" class="ea-secondary" aria-label="前の区間">‹</button><input type="range" class="ea-slider" min="1" max="10" step="1" value="1" id="ea-leg" aria-label="区間"><button type="button" id="ea-next-leg" class="ea-secondary" aria-label="次の区間">›</button></div><h3 id="ea-leg-label"></h3><div id="ea-replay-list" class="ea-ranking"></div>';
+    slot.append(section);
+    syncReplay(window.hakoneHistorySelection.current());
+  }
+  document.addEventListener('hakone-history-change',e=>syncReplay(e.detail));
   document.addEventListener('change',e=>{
     const id=e.target.id;
     if(id==='ea-a'){selectedA=e.target.value;drawRadar();}
     if(id==='ea-b'){selectedB=e.target.value;drawRadar();}
     if(id==='ea-preset'&&presets[e.target.value]){weights=presets[e.target.value].slice();updateWeights();}
-    if(id==='ea-year'){stopReplay();replayYear=Number(e.target.value);replayLeg=1;drawReplay();}
   });
   document.addEventListener('input',e=>{
     const i=e.target.dataset?.eaWeight;if(i!==undefined){weights[Number(i)]=Number(e.target.value);updatePreset('custom');updateWeights(false);}
-    if(e.target.id==='ea-leg'){stopReplay();replayLeg=Number(e.target.value);drawReplay();}
+    if(e.target.id==='ea-leg'){stopReplay();window.hakoneHistorySelection.replay(Number(e.target.value));}
   });
   document.addEventListener('click',e=>{
     const id=e.target.closest('button')?.id;
     if(id==='ea-reset'){weights=presets.default.slice();updatePreset('default');updateWeights();}
     if(id==='ea-normalize'){normalizeWeights();updatePreset('custom');updateWeights();}
     if(id==='ea-show-all'){const list=document.getElementById('ea-sim-ranking');const expanded=list.style.maxHeight==='none';list.style.maxHeight=expanded?'410px':'none';e.target.textContent=expanded?'全20校を表示':'表示を折りたたむ';}
-    if(id==='ea-prev-leg'||id==='ea-next-leg'){stopReplay();replayLeg=Math.min(10,Math.max(1,replayLeg+(id==='ea-next-leg'?1:-1)));drawReplay();}
-    if(id==='ea-play'){if(replayTimer!==null){stopReplay();return;}if(replayLeg===10){replayLeg=1;drawReplay();}e.target.textContent='一時停止';e.target.setAttribute('aria-pressed','true');replayTimer=setInterval(()=>{if(!document.getElementById('ea-play')||replayLeg>=10){stopReplay();return;}replayLeg++;drawReplay();if(replayLeg===10)stopReplay();},800);}
+    if(id==='ea-prev-leg'||id==='ea-next-leg'){stopReplay();window.hakoneHistorySelection.replay(Math.min(10,Math.max(1,replayLeg+(id==='ea-next-leg'?1:-1))));}
+    if(id==='ea-play'){if(replayTimer!==null){stopReplay();return;}if(replayLeg===10)window.hakoneHistorySelection.replay(1);e.target.textContent='一時停止';e.target.setAttribute('aria-pressed','true');replayTimer=setInterval(()=>{if(!document.getElementById('ea-play')||replayLeg>=10){stopReplay();return;}window.hakoneHistorySelection.replay(replayLeg+1);if(replayLeg===10)stopReplay();},800);}
   });
   const previousRender=render;
   render=function(route='home'){stopReplay();const result=previousRender(route);if(route==='prediction'){updateWeights();drawRadar();}if(route==='history')mountReplay();return result;};
