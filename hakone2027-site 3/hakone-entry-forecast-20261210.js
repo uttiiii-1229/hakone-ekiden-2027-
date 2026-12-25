@@ -91,9 +91,9 @@
   }
 
   function rosterCard(team) {
-    const [icon,color,ink] = forecastTeamVisual20261012(team);
+    const [icon,color,ink,badge=color] = forecastTeamVisual20261012(team);
     const roster = entry.teams[team];
-    return `<details class="hakone-ideal-team" style="--forecast-team-color:${color};--forecast-team-ink:${ink}">
+    return `<details class="hakone-ideal-team" style="--forecast-team-color:${color};--forecast-team-badge:${badge};--forecast-team-ink:${ink}">
       <summary><span class="forecast-team-identity"><span class="forecast-team-icon" aria-hidden="true">${esc(icon)}</span><strong>${esc(team)}</strong></span>
       <span class="hakone-ideal-open-label">${roster.length}人${team===openTeam?' · オープン参加':''} ▾</span></summary>
       <div class="hakone-ideal-body">${rosterAverages(team)}<div class="table-wrap"><table><thead><tr><th>選手</th><th>学年</th><th>5000m</th><th>10000m</th><th>ハーフ</th></tr></thead><tbody>

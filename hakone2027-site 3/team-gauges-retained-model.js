@@ -3,19 +3,20 @@
 // 第103回（2027年1月）に出走可能な2026箱根出走者だけを抽出し、その区間順位を評価する。
 // さらに現1年生について、2025全国高校駅伝の確認済み区間実績を小さく加味する。
 
-const teamVisuals2027 = {
-  '青山学院大学': { sash:'フレッシュグリーン', gauge:'#25a56a', icon:'青', iconBg:'#25a56a', iconFg:'#fff' },
-  '國學院大學': { sash:'古代紫（赤紫）', gauge:'#8e2b68', icon:'國', iconBg:'#8e2b68', iconFg:'#fff' },
-  '中央大学': { sash:'真紅', gauge:'#c8102e', icon:'C', iconBg:'#c8102e', iconFg:'#fff' },
-  '早稲田大学': { sash:'臙脂', gauge:'#8b1e3f', icon:'早', iconBg:'#8b1e3f', iconFg:'#fff' },
-  '駒澤大学': { sash:'藤色', gauge:'#8f82bc', icon:'駒', iconBg:'#8f82bc', iconFg:'#fff' },
-  // 順天堂はユーザー指定により襷色ではなく「茄子紺」を採用
-  '順天堂大学': { sash:'茄子紺', gauge:'#342b4f', icon:'順', iconBg:'#342b4f', iconFg:'#fff' },
-  // 創価は赤青襷だが、ゲージ視認性を優先して単色の青を採用
-  '創価大学': { sash:'赤・青襷（表示色:青）', gauge:'#174ea6', icon:'創', iconBg:'#174ea6', iconFg:'#fff' },
-  '帝京大学': { sash:'ファイアーレッド', gauge:'#e43d30', icon:'帝', iconBg:'#e43d30', iconFg:'#fff' },
-  '城西大学': { sash:'黄色', gauge:'#f1c40f', icon:'城', iconBg:'#f1c40f', iconFg:'#173250' }
-};
+const teamVisuals2027 = Object.fromEntries(Object.entries({
+  '青山学院大学':'フレッシュグリーン',
+  '國學院大學':'古代紫（赤紫）',
+  '中央大学':'真紅',
+  '早稲田大学':'臙脂',
+  '駒澤大学':'藤色',
+  '順天堂大学':'紅白',
+  '創価大学':'赤・青',
+  '帝京大学':'ファイアーレッド',
+  '城西大学':'黄色'
+}).map(([name,sash])=>{
+  const [icon,gauge,iconFg,iconBg=gauge]=forecastTeamVisual20261012(name);
+  return [name,{sash,gauge,icon,iconBg,iconFg}];
+}));
 
 function normalizeRunnerName(name){
   return String(name||'')
@@ -147,20 +148,20 @@ teams.splice(0,teams.length,...retainedModel2027.map((x,i)=>{
 }));
 
 function teamIconHtml(name){
-  const v=teamVisuals2027[name]||{icon:name.slice(0,1),iconBg:'#49657f',iconFg:'#fff'};
-  return `<span class="rank-team-icon" style="background:${v.iconBg};color:${v.iconFg};">${v.icon}</span>`;
+  const [icon,gauge,iconFg,iconBg=gauge]=forecastTeamVisual20261012(name);
+  return `<span class="rank-team-icon" style="background:${iconBg};color:${iconFg};">${icon}</span>`;
 }
 
 // 全ランキング画面で単色ゲージとオリジナル識別アイコンを使う。
 rankList = function(limit=teams.length){
   const rows=teams.slice(0,limit);
   return rows.map((t,i)=>{
-    const v=teamVisuals2027[t.name]||{gauge:'#2878c8'};
+    const gauge=forecastTeamVisual20261012(t.name)[1];
     return `<div class="rank-item" data-team="${t.name}">
       <div class="rank-number">${i+1}</div>
       <div>
         <div class="team-name-with-icon">${teamIconHtml(t.name)}<span class="team-name">${t.name}</span></div>
-        <div class="bar"><span style="width:${Math.max(8,t.score)}%;background-color:${v.gauge};background-image:none;"></span></div>
+        <div class="bar"><span style="width:${Math.max(8,t.score)}%;background-color:${gauge};background-image:none;"></span></div>
       </div>
       <div class="percent">${t.chance.toFixed(1)}%</div>
     </div>`;

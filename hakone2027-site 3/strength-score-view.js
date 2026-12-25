@@ -4,12 +4,12 @@
 rankList = function(limit=teams.length){
   const rows=teams.slice(0,limit).sort((a,b)=>b.score-a.score);
   return rows.map((t,i)=>{
-    const v=(typeof teamVisuals2027!=='undefined' && teamVisuals2027[t.name]) || {gauge:'#2878c8'};
+    const gauge=forecastTeamVisual20261012(t.name)[1];
     return `<div class="rank-item" data-team="${t.name}">
       <div class="rank-number">${i+1}</div>
       <div>
         <div class="team-name-with-icon">${typeof teamIconHtml==='function'?teamIconHtml(t.name):''}<span class="team-name">${t.name}</span></div>
-        <div class="bar"><span style="width:${Math.max(8,Math.min(100,t.score))}%;background-color:${v.gauge};background-image:none;"></span></div>
+        <div class="bar"><span style="width:${Math.max(8,Math.min(100,t.score))}%;background-color:${gauge};background-image:none;"></span></div>
       </div>
       <div class="percent strength-score">${t.score}<small>点</small></div>
     </div>`;

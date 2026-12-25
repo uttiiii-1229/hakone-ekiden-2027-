@@ -62,9 +62,9 @@ window.renderHakoneModelV1 = (model, predictions, previous) => {
   }
   function teamCard(team,i){
     const prior=old.get(team.team), current=i+1;
-    const [icon,color,ink]=forecastTeamVisual20261012(team.team);
+    const [icon,color,ink,badge=color]=forecastTeamVisual20261012(team.team);
     const estimateCount=j=>team.lineup.filter(r=>r.runner.marks[j].confidence<1).length;
-    return `<details class="hakone-ideal-team" style="--forecast-team-color:${color};--forecast-team-ink:${ink}">
+    return `<details class="hakone-ideal-team" style="--forecast-team-color:${color};--forecast-team-badge:${badge};--forecast-team-ink:${ink}">
       <summary><span class="forecast-team-identity"><span class="forecast-team-icon" aria-hidden="true">${escaped(icon)}</span><strong>${current}位 ${escaped(team.team)}</strong></span>
       <span class="hakone-ideal-open-label">${points(team.score)}点 · 旧${prior.rank}位</span></summary>
       <div class="hakone-ideal-body"><p><strong>${changeText(prior.rank-current)}</strong>（旧方式 ${points(prior.score)}点）。${reasons(team)}</p>
