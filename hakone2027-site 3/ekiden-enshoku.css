@@ -1,34 +1,81 @@
 :root {
   --ekiden-maroon: #75152f;
   --ekiden-maroon-hover: #921c3c;
-  --ekiden-maroon-light: #f6adbf;
+  --ekiden-header-ink: #fff;
+  --ekiden-header-muted: #ffe0e9;
   --ekiden-maroon-focus: #992147;
-  --ekiden-menu-bg: #fff8fa;
-  --ekiden-menu-hover: #f6e6ec;
-  --ekiden-menu-line: #e4c8d2;
+  --ekiden-menu-bg: #ffffff;
+  --ekiden-menu-hover: #edf0f4;
+  --ekiden-menu-line: #cad5e1;
+  --ekiden-menu-active: #dce4ee;
+  --ekiden-menu-active-ink: #172636;
 }
 html[data-ea-theme="dark"] {
   --ekiden-maroon-focus: #f6adbf;
-  --ekiden-menu-bg: #211219;
-  --ekiden-menu-hover: #39212d;
-  --ekiden-menu-line: #653749;
+  --ekiden-menu-bg: #15171b;
+  --ekiden-menu-hover: #2d333b;
+  --ekiden-menu-line: #354254;
+  --ekiden-menu-active: #394351;
+  --ekiden-menu-active-ink: #fff;
 }
 
-.site-header .nav .nav-link:is(.active,:hover),
-.site-header .nav .active > .nav-link {
-  border-bottom-color: var(--ekiden-maroon-focus);
+html .site-header,
+html[data-ea-theme] .site-header {
+  background: var(--ekiden-maroon);
+  border-color: #9b4260;
+}
+html .site-header .brand,
+html[data-ea-theme] .site-header .brand {
+  color: var(--ekiden-header-ink);
+}
+html[data-ea-theme] .site-header .brand-copy small,
+.site-header .brand-copy small {
+  color: var(--ekiden-header-muted);
+}
+html[data-ea-theme] .site-header .runner-line,
+.site-header .runner-line {
+  stroke: var(--ekiden-header-ink);
+}
+html[data-ea-theme] .site-header .runner-head,
+.site-header .runner-head {
+  fill: var(--ekiden-header-ink);
+}
+.site-header .tasuki-line { stroke: #ffafbf; }
+.site-header .speed-line { stroke: #eab7ca; }
+.site-header .ea-theme-toggle {
+  color: var(--ekiden-header-ink);
+  background: #571023;
+  border-color: #e9a7bd;
+}
+@media (min-width: 981px) {
+  html[data-ea-theme] .site-header .nav-link,
+  .site-header .nav-link {
+    color: var(--ekiden-header-ink);
+  }
+  .site-header .nav .nav-link:is(.active,:hover),
+  .site-header .nav .active > .nav-link {
+    border-bottom-color: #f6adbf;
+  }
+  .site-header .nav-link:focus-visible {
+    outline-color: var(--ekiden-header-ink);
+  }
 }
 .site-header .menu-button {
-  background: var(--ekiden-maroon);
+  background: #571023;
   color: #fff;
+  border: 1px solid #e9a7bd;
 }
 .site-header .menu-button:hover,
 .site-header .menu-button[aria-expanded="true"] {
   background: var(--ekiden-maroon-hover);
 }
-.site-header :is(.menu-button,.nav-link,.race-dropdown-item):focus-visible {
+.site-header :is(.menu-button,.ea-theme-toggle,.nav-link,.race-dropdown-item):focus-visible {
   outline: 3px solid var(--ekiden-maroon-focus);
   outline-offset: -3px;
+}
+
+.site-header :is(.menu-button,.ea-theme-toggle):focus-visible {
+  outline-color: var(--ekiden-header-ink);
 }
 
 @media (max-width: 980px) {
@@ -44,59 +91,7 @@ html[data-ea-theme="dark"] {
   html .site-header .nav.open .nav-link.active,
   html .site-header .nav.open .active > .nav-link,
   html .site-header .nav.open .race-dropdown-item.active {
-    background: var(--ekiden-maroon);
-    color: #fff;
+    background: var(--ekiden-menu-active);
+    color: var(--ekiden-menu-active-ink);
   }
-}
-
-.eh-home {
-  --ea-accent: var(--ekiden-maroon);
-}
-html[data-ea-theme="dark"] .eh-home {
-  --ea-panel: #171017;
-  --ea-panel2: #21151d;
-  --ea-line: #4d2d3d;
-  --ea-accent: #a72d4f;
-}
-.eh-home .eh-hero {
-  background: #200a13;
-  border-color: #702943;
-}
-.eh-home .eh-hero::before {
-  background: linear-gradient(100deg,#2b0817fa 0%,#3c0d20db 33%,#57132b42 73%,#2d0b1966),
-              linear-gradient(0deg,#210711ec 0%,transparent 74%);
-}
-.eh-home .eh-hero h1 span {
-  color: var(--ekiden-maroon-light);
-}
-.eh-home :is(.eh-event,.eh-hero-date,.eh-count-label) {
-  color: #f7dce4;
-}
-.eh-home .eh-count-card {
-  background: #2c0f1de8;
-  border-color: #f6adbf48;
-  border-top-color: #cf6887;
-}
-.eh-home .eh-time {
-  background: #431729;
-  border-color: #f6adbf38;
-}
-.eh-home .eh-primary {
-  background: var(--ekiden-maroon);
-  border-color: #da8ba2;
-  color: #fff;
-}
-.eh-home .eh-primary:hover {
-  background: var(--ekiden-maroon-hover);
-}
-.eh-home .eh-hero .eh-ghost {
-  background: #2c0f1dd9;
-  border-color: #f6adbf80 !important;
-}
-.eh-home .eh-loop-title {
-  background: var(--ekiden-maroon);
-  color: #fff;
-}
-.eh-home .eh-hero :is(button,input,select):focus-visible {
-  outline-color: var(--ekiden-maroon-light);
 }
