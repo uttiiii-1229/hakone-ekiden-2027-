@@ -31,9 +31,14 @@
 
   const model=window.hakoneModelV1;
   const rankedRosters=Object.fromEntries(scoreRows.map(({team})=>[team,entry.teams[team]]));
-  const predictions=model.predict(rankedRosters,2027,model.collect(2027));
+  const sectionEntry=window.hakoneSectionEntry20261229;
+  const openTeam='関東学生連合チーム';
+  const sectionOptions={official:sectionEntry.teams,placementHints:sectionEntry.placementHints,referenceTeam:openTeam};
+  const results=model.predict({...rankedRosters,[openTeam]:entry.teams[openTeam]},2027,model.collect(2027),sectionOptions);
+  const predictions=results.filter(result=>result.team!==openTeam);
+  const officialView={entry:sectionEntry,reference:results.find(result=>result.team===openTeam)};
   teams.splice(0,teams.length,...predictions.map(r=>({
-    name:r.team, score:r.score, note:'2027年箱根駅伝の暫定戦力評価', tags:['12月23日更新','20項目評価']
+    name:r.team, score:r.score, note:'2027年箱根駅伝の暫定戦力評価', tags:['12月29日更新','20項目評価']
   })));
 
   const rosterDistances = ['5000m', '10000m', 'ハーフマラソン'];
@@ -51,7 +56,6 @@
     })
   ]));
 
-  const openTeam = '関東学生連合チーム';
   for (const index of rosterDistances.keys()) {
     for (const group of [0, 1]) {
       const ranked = Object.entries(rosterStats)
@@ -107,10 +111,10 @@
     const archiveStart = historical.indexOf('<section class="hakone-ideal-orders hakone-current-orders">');
     const archive = archiveStart < 0 ? '' : historical.slice(archiveStart, historical.lastIndexOf('</section>'));
     return `<section class="container page forecast-refresh-page">
-      <div class="page-header"><h1>2027 箱根駅伝予想</h1><p>12月23日更新。過去の区間成績と距離適性をもとに、想定区間配置を更新しました。</p></div>
-      ${window.renderHakoneModelV1(model,predictions,scoreRows)}
+      <div class="page-header"><h1>2027 箱根駅伝予想</h1><p>12月29日更新。公式の区間エントリーから当日変更を予想し、最終オーダーと総合順位を再計算しました。</p></div>
+      ${window.renderHakoneModelV1(model,predictions,scoreRows,officialView)}
       <section class="hakone-ideal-orders"><h2>公式チームエントリー</h2>
-      <p>20大学と関東学生連合の各16人。タイムは関東学連の登録資料に掲載された公認最高記録です。区間エントリーは12月29日発表予定です。</p>
+      <p>20大学と関東学生連合の各16人。タイムは12月10日発表の関東学連のチームエントリー資料に掲載された公認最高記録です。</p>
       <p>上位10人は種目ごとに記録の速い順で集計。記録欄が空欄の選手はその種目の平均から除き、集計人数と欠損数を表示します。順位は出場20大学の平均タイムを速い順に比較し、表示タイムが同じ場合は同順位です。関東学生連合は参考タイムを掲載します。</p>
       <div class="hakone-ideal-team-list">${Object.keys(entry.teams).map(rosterCard).join('')}</div>
       <p class="forecast-sources"><a href="${esc(entry.source)}" target="_blank" rel="noopener">関東学連のチームエントリー一覧</a></p></section>
@@ -127,7 +131,7 @@
     renderBeforeEntries(route);
     if (route === 'home') {
       const label = document.querySelector('.eyebrow');
-      if (label?.textContent.startsWith('Data update')) label.textContent = 'Data update 2026.12.23';
+      if (label?.textContent.startsWith('Data update')) label.textContent = 'Data update 2026.12.29';
     }
   };
   if (location.hash === '#prediction' || !location.hash || location.hash === '#home') render(location.hash.slice(1) || 'home');

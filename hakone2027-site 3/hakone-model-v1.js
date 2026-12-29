@@ -245,6 +245,16 @@ window.hakoneModelV1 = (() => {
       reason:[same.length?'箱根の同区間実績':null,label,longVerified?null:'20km前後の実績が薄く推定の幅が大きい'].filter(Boolean).join('。')+'。'};
   }
 
+  function placement(mark, runner, index) {
+    const leg=index+1, preference=runner.guidePreference;
+    let credit=0;
+    if(Array.isArray(preference)&&preference.includes(leg)) credit=preference.length===1?8:5;
+    if((preference==='往路'||preference==='前半区間')&&leg<=5) credit=2;
+    if(preference==='後半区間'&&leg>=6) credit=2;
+    if(mountain(leg)&&!mark.sources.some(r=>r.kind==='mountain'&&r.leg===leg)) credit=Math.min(credit,2);
+    return {cost:mark.placementCost-credit,matchesPreference:credit>0};
+  }
+
   // The state is the occupied-leg mask plus one bit for the international slot.
   function assign(runners) {
     const states=1<<11, allLegs=(1<<10)-1, international=1<<10;
@@ -252,16 +262,7 @@ window.hakoneModelV1 = (() => {
     cost[0]=0;
     paths[0]=[];
     for (const runner of runners) {
-      const placementCosts=runner.legTimes.map((mark,i)=>{
-        const leg=i+1;
-        const preference=runner.guidePreference;
-        let credit=0;
-        if(Array.isArray(preference)&&preference.includes(leg)) credit=preference.length===1?8:5;
-        if((preference==='往路'||preference==='前半区間')&&leg<=5) credit=2;
-        if(preference==='後半区間'&&leg>=6) credit=2;
-        if(mountain(leg)&&!mark.sources.some(r=>r.kind==='mountain'&&r.leg===leg)) credit=Math.min(credit,2);
-        return {cost:mark.placementCost-credit,matchesPreference:credit>0};
-      });
+      const placementCosts=runner.legTimes.map((mark,i)=>placement(mark,runner,i));
       const next=cost.slice(), selected=paths.slice();
       for(let mask=0;mask<states;mask++){
         if(!Number.isFinite(cost[mask]) || (runner.international && (mask&international))) continue;
@@ -281,6 +282,46 @@ window.hakoneModelV1 = (() => {
       paths=selected;
     }
     return (paths[allLegs+(cost[allLegs+international]<cost[allLegs]?international:0)]||[]).sort((a,b)=>a.leg-b.leg);
+  }
+
+  function assignFromOfficial(runners, official, hints={}) {
+    const byName=new Map(runners.map(r=>[nameKey(r.name),r]));
+    const starters=official.starters.map(name=>byName.get(nameKey(name)));
+    const reserves=official.reserves.map(name=>byName.get(nameKey(name)));
+    if(starters.length!==10||reserves.length>6||[...starters,...reserves].some(r=>!r)||
+       new Set([...starters,...reserves]).size!==starters.length+reserves.length){
+      throw new Error('Invalid official Hakone section entry');
+    }
+    const options=starters.map((starter,index)=>[starter,...reserves].map((runner,i)=>{
+      const mark=runner.legTimes[index], fit=placement(mark,runner,index);
+      // Retain the published starter when the projected advantage is marginal.
+      const leg=index+1, hill=mountain(leg);
+      const sameHillExperience=runner.legTimes[index].sources.some(r=>r.kind==='mountain'&&r.leg===leg);
+      const replacementPenalty=i>0?(hill?(sameHillExperience?28:58):22):0;
+      const hint=hints[leg];
+      const supported=hint&&nameKey(hint.runner)===nameKey(runner.name)?hint:null;
+      return {choice:{runner,official:starter,leg,...mark,matchesPreference:fit.matchesPreference,hint:supported},
+        cost:fit.cost+replacementPenalty-(supported?90:0), bit:i===0?0:1<<(i-1)};
+    }));
+    const memo=new Map();
+    function best(index, used, outward, returning, hasInternational) {
+      if(index===10)return {cost:0,lineup:[]};
+      const id=`${index}:${used}:${outward}:${returning}:${hasInternational}`;
+      if(memo.has(id))return memo.get(id);
+      let result={cost:Infinity,lineup:[]};
+      for(const option of options[index]){
+        const runner=option.choice.runner, changed=option.bit!==0;
+        if((used&option.bit)||(runner.international&&hasInternational))continue;
+        const nextOut=outward+(changed&&index<5?1:0), nextReturn=returning+(changed&&index>=5?1:0);
+        if(nextOut>4||nextReturn>4||nextOut+nextReturn>6)continue;
+        const tail=best(index+1,used|option.bit,nextOut,nextReturn,hasInternational||!!runner.international);
+        const cost=option.cost+tail.cost;
+        if(cost<result.cost)result={cost,lineup:[option.choice,...tail.lineup]};
+      }
+      memo.set(id,result);
+      return result;
+    }
+    return best(0,0,0,0,false).lineup;
   }
 
   function scoreInputs(runners, lineup) {
@@ -306,21 +347,23 @@ window.hakoneModelV1 = (() => {
     };
   }
 
-  function predict(rosters, year, data) {
-    const calibration=calibrate(rosters);
-    const medians=distances.map((_,i)=>midpoint(Object.values(rosters).flat().map(r=>time(r.marks?.[i])).filter(Number.isFinite))??standard[i]);
+  function predict(rosters, year, data, {official={},placementHints={},referenceTeam}={}) {
+    const rankedRosters=Object.fromEntries(Object.entries(rosters).filter(([team])=>team!==referenceTeam));
+    const calibration=calibrate(rankedRosters);
+    const medians=distances.map((_,i)=>midpoint(Object.values(rankedRosters).flat().map(r=>time(r.marks?.[i])).filter(Number.isFinite))??standard[i]);
     const guidePreferences=new Map(Object.entries(year===2027?window.hakoneGuidePreferences2027??{}:{}).flatMap(([team,preferences])=>
       Object.entries(preferences).map(([name,preference])=>[key(team,name),preference])));
-    const entries=Object.entries(rosters).flatMap(([team,roster])=>{
+    const allEntries=Object.entries(rosters).flatMap(([team,roster])=>{
       const runners=roster.map(p=>{
         const athleteKey=key(team,p.name);
         const runner=runnerDetails(p,data.history.get(athleteKey)||[],medians,data.medians,calibration,year);
         return {...runner,guidePreference:guidePreferences.get(athleteKey)??null};
       });
-      const lineup=assign(runners);
+      const lineup=official[team]?assignFromOfficial(runners,official[team],placementHints[team]):assign(runners);
       return lineup.length===10?[{team,runners,lineup,inputs:scoreInputs(runners,lineup),marks:distances.map((_,i)=>mean(lineup.map(r=>r.runner.marks[i].value))),
         totalTime:Math.round(lineup.reduce((sum,r)=>sum+r.value,0))}]:[];
     });
+    const entries=allEntries.filter(entry=>entry.team!==referenceTeam);
     for (const entry of entries) {
       entry.parts=Object.fromEntries(items.map(([id,,weight])=>{
         const input=entry.inputs[id];
@@ -335,8 +378,9 @@ window.hakoneModelV1 = (() => {
       entry.coverage=mean(Object.values(entry.parts).map(p=>p.evidence));
     }
     entries.sort((a,b)=>b.score-a.score || a.totalTime-b.totalTime);
-    return entries;
+    const reference=allEntries.find(entry=>entry.team===referenceTeam);
+    return reference?[...entries,reference]:entries;
   }
 
-  return {groups, items, distances, legs, time, mean, collect, predict, teamKey, key, nameKey, version:'1.2.0', updated:'2026-12-23'};
+  return {groups, items, distances, legs, time, mean, collect, predict, teamKey, key, nameKey, version:'1.3.0', updated:'2026-12-29'};
 })();
