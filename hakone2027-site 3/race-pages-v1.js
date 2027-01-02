@@ -1,6 +1,6 @@
 // 過去大会を箱根専用にし、出雲・全日本を独立ページへ分離
 (() => {
-  const hakoneHistoryState={year:2026,section:1};
+  const hakoneHistoryState={year:hakoneOverallYears()[0]||2026,section:1};
   const raceState={izumo:{year:2026},zennihon:{year:2026},newyear:{year:2026,section:1}};
   const sectionCounts={hakone:10,izumo:6,zennihon:8,newyear:7};
   const raceMeta={izumo:{title:'出雲駅伝',subtitle:'出雲全日本大学選抜駅伝競走',icon:'⚡'},zennihon:{title:'全日本大学駅伝',subtitle:'秩父宮賜杯 全日本大学駅伝対校選手権大会',icon:'🏃'},newyear:{title:'ニューイヤー駅伝',subtitle:'全日本実業団対抗駅伝競走大会',icon:'🏃'}};
@@ -53,10 +53,26 @@
     if(!d)return `<div class="notice">${year}年の総合・往路・復路データは登録されていません。${window.hakoneDigestVideos?.[year]?` <a href="https://www.ntv.co.jp/hakone/backnumber/${year-1924}/" target="_blank" rel="noopener noreferrer">日テレ公式の大会ページ</a>`:''}</div>`;
     if(d.status!=='開催')return `<div class="notice"><strong>第${d.edition}回（${year}年）:</strong> ${d.status}</div>`;
     const rs=d.results||[];
+    if(d.phase==='outward')return hakoneOutwardResult(year,d);
     const winner=rs.find(r=>r.rank===1)||rs[0];
     const rows=rs.map(r=>{const ref=r.rank==='参考'||r.outwardRank==='参考'||r.returnRank==='参考';return `<tr class="${ref?'reference-row':''}"><td><strong>${rankLabel(r.rank)}</strong></td><td>${teamButton('hakone',year,r.team)}</td><td>${r.time||'—'}</td><td>${rankLabel(r.outwardRank)}</td><td>${r.outwardTime||'—'}</td><td>${rankLabel(r.returnRank)}</td><td>${r.returnTime||'—'}</td></tr>${detailRow('hakone',year,r.team,7)}`;}).join('');
     return `<div class="race-page-summary"><div class="race-summary-card"><small>大会</small><strong>第${d.edition}回・${year}年</strong></div><div class="race-summary-card"><small>総合優勝</small><strong>${normalizeTeam(winner?.team||'—')}</strong></div><div class="race-summary-card"><small>総合タイム</small><strong>${winner?.time||'—'}</strong></div><div class="race-summary-card"><small>出場チーム</small><strong>${rs.length}チーム</strong></div></div><div class="table-wrap"><table><thead><tr><th>総合順位</th><th>大学・チーム</th><th>総合タイム</th><th>往路順位</th><th>往路タイム</th><th>復路順位</th><th>復路タイム</th></tr></thead><tbody>${rows}</tbody></table></div><div class="notice">大学名をタップすると、その大会の各区間の選手・区間順位・タイムを表示します。${d.source?` <a href="${esc(d.source)}" target="_blank" rel="noopener noreferrer">公式大会記録</a>`:''}</div>`;
   }
+  function hakoneOutwardResult(year,d){
+    const winner=d.results.find(row=>row.outwardRank===1);
+    const rows=d.results.map(row=>`<tr class="${row.outwardRank==='参考'?'reference-row':''}"><td><strong>${rankLabel(row.outwardRank)}</strong></td><td>${teamButton('hakone',year,row.team)}</td><td>${esc(row.outwardTime)}</td></tr>${detailRow('hakone',year,row.team,3)}`).join('');
+    return `<div class="race-page-summary">
+      <div class="race-summary-card"><small>大会</small><strong>第${d.edition}回・${year}年</strong></div>
+      <div class="race-summary-card"><small>往路優勝</small><strong>${esc(winner.team)}</strong></div>
+      <div class="race-summary-card"><small>往路タイム</small><strong>${esc(winner.outwardTime)}</strong></div>
+    </div>
+    <div class="notice">1月2日の往路結果です。総合・復路順位は復路終了後に確定します。関東学生連合は参考記録です。 <a href="${esc(d.source)}" target="_blank" rel="noopener noreferrer">日テレの記録速報</a></div>
+    <div class="table-wrap"><table><thead><tr><th>往路順位</th><th>大学・チーム</th><th>往路タイム</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+  function hakoneOverallHeading(year){
+    return hakoneOfficial(year)?.phase==='outward'?'往路順位':'総合・往路・復路順位';
+  }
+
   function hakoneSectionContent(){
     const {year,section}=hakoneHistoryState;
     return hakoneDetailedHistory(year,section,{showTabs:false})
@@ -71,7 +87,10 @@
     const changedYear=year!==hakoneHistoryState.year;
     if(!changedYear&&section===hakoneHistoryState.section)return;
     Object.assign(hakoneHistoryState,{year,section});
-    if(changedYear)host.querySelector('#hakone-overall-result').innerHTML=hakoneOverallResult(year);
+    if(changedYear){
+      host.querySelector('#hakone-overall-heading').textContent=hakoneOverallHeading(year);
+      host.querySelector('#hakone-overall-result').innerHTML=hakoneOverallResult(year);
+    }
     host.querySelector('#hakoneDetailedHistory').innerHTML=hakoneHistoricalContent();
     host.querySelector('#hakone-digest').innerHTML=window.hakoneDigestMarkup(year,section);
     host.querySelectorAll('[data-history-section]').forEach(button=>{
@@ -96,7 +115,7 @@
       </div>
       <section id="hakone-digest" class="hakone-digest" aria-labelledby="hakone-digest-title">${window.hakoneDigestMarkup(year,section)}</section>
       <div id="hakoneDetailedHistory">${hakoneHistoricalContent()}</div>
-      <section id="hakone-overall" aria-labelledby="hakone-overall-heading"><h2 id="hakone-overall-heading">総合・往路・復路順位</h2><div id="hakone-overall-result">${hakoneOverallResult(year)}</div></section>
+      <section id="hakone-overall" aria-labelledby="hakone-overall-heading"><h2 id="hakone-overall-heading">${hakoneOverallHeading(year)}</h2><div id="hakone-overall-result">${hakoneOverallResult(year)}</div></section>
       <div id="hakone-replay-slot"></div>
     </section>`;
   };

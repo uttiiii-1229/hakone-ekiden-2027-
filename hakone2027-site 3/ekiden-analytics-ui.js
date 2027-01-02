@@ -89,18 +89,20 @@
   function rowsAt(year,leg){return (window.hakonePhase2StaticDB?.[year]?.[leg]||[]).filter(r=>Number.isFinite(Number(r[1]))&&Number(r[1])>0&&!/学生連合|学連選抜|オープン/.test(r[2])).slice().sort((a,b)=>Number(a[1])-Number(b[1]));}
   function cumulative(year,leg,team){let s=0;for(let i=1;i<=leg;i++){const row=rowsAt(year,i).find(r=>r[2]===team);const t=row?parseTime(row[4]):null;if(t===null)return null;s+=t;}return s;}
   function stopReplay(){if(replayTimer!==null){clearInterval(replayTimer);replayTimer=null;}const p=document.getElementById('ea-play');if(p){p.textContent='再生';p.setAttribute('aria-pressed','false');}}
+  const replayLastLeg=()=>window.hakoneOfficialOverallDB?.[replayYear]?.phase==='outward'?5:10;
   function drawReplay(){
-    const host=document.getElementById('ea-replay-list');if(!host||replayYear===null)return;
+    const host=document.getElementById('ea-replay-list');if(!host||replayYear===null||replayLeg>replayLastLeg())return;
     const rows=rowsAt(replayYear,replayLeg),top=rows.length?cumulative(replayYear,replayLeg,rows[0][2]):null;
     host.innerHTML=rows.slice(0,10).map(r=>{const t=cumulative(replayYear,replayLeg,r[2]);return '<div class="ea-rank" style="--ea-team:'+teamColor(r[2])+'"><span class="ea-rank-no">'+esc(r[1])+'</span><span class="ea-rank-name">'+esc(r[2])+'</span><span class="ea-rank-score">'+gapFormat(t===null||top===null||t<top?null:t-top)+'</span></div>';}).join('')||'<p class="ea-note">この区間の通過順位データがありません。</p>';
     const out=document.getElementById('ea-leg-label');if(out)out.textContent=replayLeg+'区終了時点';
-    const slider=document.getElementById('ea-leg');if(slider)slider.value=replayLeg;
+    const slider=document.getElementById('ea-leg');if(slider){slider.max=replayLastLeg();slider.value=replayLeg;}
     const chart=canvasContext('ea-replay-chart');if(!chart)return;const {ctx,w,h}=chart;
-    const finalists=rowsAt(replayYear,10).slice(0,5),maxRank=Math.max(5,...Array.from({length:10},(_,i)=>rowsAt(replayYear,i+1).length));
-    const dx=(w-44)/9,dy=(h-55)/Math.max(1,maxRank-1);const X=i=>24+i*dx,Y=r=>20+(r-1)*dy;
+    const lastLeg=replayLastLeg();
+    const finalists=rowsAt(replayYear,lastLeg).slice(0,5),maxRank=Math.max(5,...Array.from({length:lastLeg},(_,i)=>rowsAt(replayYear,i+1).length));
+    const dx=(w-44)/(lastLeg-1),dy=(h-55)/Math.max(1,maxRank-1);const X=i=>24+i*dx,Y=r=>20+(r-1)*dy;
     ctx.font='11px sans-serif';ctx.textBaseline='middle';ctx.fillStyle=css('--ea-muted');
     [1,5,10,15,20].filter(r=>r<=maxRank).forEach(r=>{ctx.strokeStyle=css('--ea-line');ctx.beginPath();ctx.moveTo(24,Y(r));ctx.lineTo(w-12,Y(r));ctx.stroke();ctx.textAlign='left';ctx.fillText(r+'位',1,Y(r));});
-    for(let i=0;i<10;i++){ctx.textAlign='center';ctx.fillText((i+1)+'区',X(i),h-12);}
+    for(let i=0;i<lastLeg;i++){ctx.textAlign='center';ctx.fillText((i+1)+'区',X(i),h-12);}
     ctx.beginPath();ctx.strokeStyle=css('--ea-muted');ctx.moveTo(X(replayLeg-1),12);ctx.lineTo(X(replayLeg-1),h-27);ctx.stroke();
     finalists.forEach((r,k)=>{const color=palette[k],name=r[2];ctx.strokeStyle=color;ctx.lineWidth=2.3;ctx.beginPath();let started=false;for(let i=0;i<replayLeg;i++){const row=rowsAt(replayYear,i+1).find(x=>x[2]===name);if(!row){started=false;continue;}const x=X(i),y=Y(Number(row[1]));started?ctx.lineTo(x,y):ctx.moveTo(x,y);started=true;}ctx.stroke();const last=rowsAt(replayYear,replayLeg).find(x=>x[2]===name);if(last){ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(replayLeg-1),Y(Number(last[1])),4,0,Math.PI*2);ctx.fill();}});
     const legend=document.getElementById('ea-replay-legend');if(legend)legend.innerHTML=finalists.map((r,i)=>'<span style="--ea-team:'+palette[i]+'">'+esc(r[2])+'</span>').join('');
@@ -112,7 +114,8 @@
     replayYear=year;
     replayLeg=section;
     const data=window.hakonePhase2StaticDB?.[year];
-    replay.hidden=!Array.from({length:10},(_,i)=>data?.[i+1]).some(rows=>rows?.length);
+    replay.querySelector('.ea-note').textContent=replayLastLeg()===5?'往路の通過順位。グラフは往路上位5校、一覧は選択区間の上位10校。':'公式区間DBに基づく通過順位。グラフは総合上位5校、一覧は選択区間の上位10校。';
+    replay.hidden=section>replayLastLeg()||!Array.from({length:10},(_,i)=>data?.[i+1]).some(rows=>rows?.length);
     if(!replay.hidden)drawReplay();
   }
   function mountReplay(){
@@ -139,8 +142,8 @@
     if(id==='ea-reset'){weights=presets.default.slice();updatePreset('default');updateWeights();}
     if(id==='ea-normalize'){normalizeWeights();updatePreset('custom');updateWeights();}
     if(id==='ea-show-all'){const list=document.getElementById('ea-sim-ranking');const expanded=list.style.maxHeight==='none';list.style.maxHeight=expanded?'410px':'none';e.target.textContent=expanded?'全20校を表示':'表示を折りたたむ';}
-    if(id==='ea-prev-leg'||id==='ea-next-leg'){stopReplay();window.hakoneHistorySelection.replay(Math.min(10,Math.max(1,replayLeg+(id==='ea-next-leg'?1:-1))));}
-    if(id==='ea-play'){if(replayTimer!==null){stopReplay();return;}if(replayLeg===10)window.hakoneHistorySelection.replay(1);e.target.textContent='一時停止';e.target.setAttribute('aria-pressed','true');replayTimer=setInterval(()=>{if(!document.getElementById('ea-play')||replayLeg>=10){stopReplay();return;}window.hakoneHistorySelection.replay(replayLeg+1);if(replayLeg===10)stopReplay();},800);}
+    if(id==='ea-prev-leg'||id==='ea-next-leg'){stopReplay();window.hakoneHistorySelection.replay(Math.min(replayLastLeg(),Math.max(1,replayLeg+(id==='ea-next-leg'?1:-1))));}
+    if(id==='ea-play'){if(replayTimer!==null){stopReplay();return;}if(replayLeg===replayLastLeg())window.hakoneHistorySelection.replay(1);e.target.textContent='一時停止';e.target.setAttribute('aria-pressed','true');replayTimer=setInterval(()=>{if(!document.getElementById('ea-play')||replayLeg>=replayLastLeg()){stopReplay();return;}window.hakoneHistorySelection.replay(replayLeg+1);if(replayLeg===replayLastLeg())stopReplay();},800);}
   });
   const previousRender=render;
   render=function(route='home'){stopReplay();const result=previousRender(route);if(route==='prediction'){updateWeights();drawRadar();}if(route==='history')mountReplay();return result;};
