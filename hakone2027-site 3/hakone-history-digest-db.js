@@ -2089,6 +2089,11 @@ window.hakoneDigestVideos = {
       "path": "/hakone/movies/37596njwhsbewjhuerz6.html",
       "thumbnail": "/hakone/data_cms/images/movies/fugpm8q161ibwdnu9m5w8usighkfyt.jpg",
       "duration": "05:37"
+    },
+    "5": {
+      "path": "/hakone/movies/37592hd45obdsxb4autj.html",
+      "thumbnail": "/hakone/data_cms/images/movies/m1c3loo1cnpzegc0vr4p0luux40x6m.jpg",
+      "duration": "05:33"
     }
   }
 };
