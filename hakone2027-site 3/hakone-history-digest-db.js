@@ -2068,5 +2068,27 @@ window.hakoneDigestVideos = {
       "thumbnail": "/hakone/data_cms/images/movies/vzdmy45vzcw8d5esmnt17mkno7d52x.jpg",
       "duration": "5:20"
     }
+  },
+  "2027": {
+    "1": {
+      "path": "/hakone/movies/3759018vju0ivsm9uiug.html",
+      "thumbnail": "/hakone/data_cms/images/movies/5iku1sk76yrwt96hb033b1pkswjtpa.jpg",
+      "duration": "05:04"
+    },
+    "2": {
+      "path": "/hakone/movies/3759sb2kw3r58sdie2hx.html",
+      "thumbnail": "/hakone/data_cms/images/movies/kgavx9csbhmqni9gab0b0r1i1hw649.jpg",
+      "duration": "05:14"
+    },
+    "3": {
+      "path": "/hakone/movies/3759jxov5bjdyvj3cuoh.html",
+      "thumbnail": "/hakone/data_cms/images/movies/3d8w425auefpbs2rmjpey3m1i4zol6.jpg",
+      "duration": "05:03"
+    },
+    "4": {
+      "path": "/hakone/movies/37596njwhsbewjhuerz6.html",
+      "thumbnail": "/hakone/data_cms/images/movies/fugpm8q161ibwdnu9m5w8usighkfyt.jpg",
+      "duration": "05:37"
+    }
   }
 };
